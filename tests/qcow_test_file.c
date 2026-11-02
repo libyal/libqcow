@@ -1656,6 +1656,89 @@ on_error:
 	return( 0 );
 }
 
+/* Tests the libqcow_file_set_keys function
+ * Returns 1 if successful or 0 if not
+ */
+int qcow_test_file_set_keys(
+     libqcow_file_t *file )
+{
+	uint8_t key[ 16 ];
+
+	libcerror_error_t *error = NULL;
+	int key_index             = 0;
+	int result                = 0;
+
+	for( key_index = 0; key_index < 16; key_index++ )
+	{
+		key[ key_index ] = (uint8_t) key_index;
+	}
+	/* Test error cases
+	 */
+	result = libqcow_file_set_keys(
+	          NULL,
+	          key,
+	          16,
+	          &error );
+
+	QCOW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	QCOW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libqcow_file_set_keys(
+	          file,
+	          key,
+	          1,
+	          &error );
+
+	QCOW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	QCOW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libqcow_file_set_keys(
+	          file,
+	          key,
+	          16,
+	          &error );
+
+	QCOW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	QCOW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	return( 0 );
+}
+
 /* Tests the libqcow_file_is_locked function
  * Returns 1 if successful or 0 if not
  */
@@ -2173,7 +2256,58 @@ int qcow_test_file_read_buffer(
 		QCOW_TEST_ASSERT_IS_NULL(
 		 "error",
 		 error );
+
+		/* Set offset to the last byte of the media
+		 */
+		offset = libqcow_file_seek_offset(
+		          file,
+		          -1,
+		          SEEK_END,
+		          &error );
+
+		QCOW_TEST_ASSERT_EQUAL_INT64(
+		 "offset",
+		 offset,
+		 (int64_t) media_size - 1 );
+
+		QCOW_TEST_ASSERT_IS_NULL(
+		 "error",
+		 error );
+
+		/* Read the last byte of the media
+		 */
+		read_count = libqcow_file_read_buffer(
+		              file,
+		              buffer,
+		              QCOW_TEST_FILE_READ_BUFFER_SIZE,
+		              &error );
+
+		QCOW_TEST_ASSERT_EQUAL_SSIZE(
+		 "read_count",
+		 read_count,
+		 (ssize_t) 1 );
+
+		QCOW_TEST_ASSERT_IS_NULL(
+		 "error",
+		 error );
 	}
+	/* Test a zero-sized read
+	 */
+	read_count = libqcow_file_read_buffer(
+	              file,
+	              buffer,
+	              0,
+	              &error );
+
+	QCOW_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) 0 );
+
+	QCOW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
 	/* Stress test read buffer
 	 */
 	timestamp = time(
@@ -2519,6 +2653,42 @@ int qcow_test_file_read_buffer_at_offset(
 		              buffer,
 		              QCOW_TEST_FILE_READ_BUFFER_SIZE,
 		              media_size + 8,
+		              &error );
+
+		QCOW_TEST_ASSERT_EQUAL_SSIZE(
+		 "read_count",
+		 read_count,
+		 (ssize_t) 0 );
+
+		QCOW_TEST_ASSERT_IS_NULL(
+		 "error",
+		 error );
+
+		/* Read buffer at the last byte of the media
+		 */
+		read_count = libqcow_file_read_buffer_at_offset(
+		              file,
+		              buffer,
+		              1,
+		              media_size - 1,
+		              &error );
+
+		QCOW_TEST_ASSERT_EQUAL_SSIZE(
+		 "read_count",
+		 read_count,
+		 (ssize_t) 1 );
+
+		QCOW_TEST_ASSERT_IS_NULL(
+		 "error",
+		 error );
+
+		/* Read buffer at the end of the media
+		 */
+		read_count = libqcow_file_read_buffer_at_offset(
+		              file,
+		              buffer,
+		              QCOW_TEST_FILE_READ_BUFFER_SIZE,
+		              media_size,
 		              &error );
 
 		QCOW_TEST_ASSERT_EQUAL_SSIZE(
@@ -3665,7 +3835,10 @@ int main(
 		 qcow_test_file_get_offset,
 		 file );
 
-		/* TODO: add tests for libqcow_file_set_keys */
+		QCOW_TEST_RUN_WITH_ARGS(
+		 "libqcow_file_set_keys",
+		 qcow_test_file_set_keys,
+		 file );
 
 		/* TODO: add tests for libqcow_file_set_utf8_password */
 
