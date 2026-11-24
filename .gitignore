@@ -131,6 +131,7 @@ stamp-h[1-9]
 /qcowtools/*.exe
 /qcowtools/qcowinfo
 /qcowtools/qcowmount
+/ossfuzz/*_fuzzer
 /tests/*.dir
 /tests/*.exe
 /tests/*.log

@@ -2,7 +2,7 @@ AC_PREREQ([2.71])
 
 AC_INIT(
   [libqcow],
-  [20261101],
+  [20261124],
   [https://github.com/libyal/libqcow/issues])
 
 AC_CONFIG_SRCDIR(

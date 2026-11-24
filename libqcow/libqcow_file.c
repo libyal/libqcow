@@ -2420,19 +2420,26 @@ int libqcow_internal_file_read_cluster_block(
 
 				goto on_error;
 			}
-/* TODO check safe_cluster_block_data_size
-			if( safe_cluster_block_data_size != safe_cluster_block->data_size )
+			/* If the uncompressed data is smaller than the cluster block size
+			 * fill the remainder of the cluster block with 0-byte values.
+			 */
+			if( safe_cluster_block_data_size < safe_cluster_block->data_size )
 			{
-				libcerror_error_set(
-				 error,
-				 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
-				 LIBCERROR_ARGUMENT_ERROR_VALUE_OUT_OF_BOUNDS,
-				 "%s: invalid cluster block size value out of bounds.",
-				 function );
+				if( memory_set(
+				     &( safe_cluster_block->data[ safe_cluster_block_data_size ] ),
+				     0,
+				     safe_cluster_block->data_size - safe_cluster_block_data_size ) == NULL )
+				{
+					libcerror_error_set(
+					 error,
+					 LIBCERROR_ERROR_DOMAIN_MEMORY,
+					 LIBCERROR_MEMORY_ERROR_SET_FAILED,
+					 "%s: unable to clear remainder of cluster block data.",
+					 function );
 
-				goto on_error;
+					goto on_error;
+				}
 			}
-*/
 		}
 		cache_entry_index = ( cluster_block_offset & internal_file->cluster_block_bit_mask ) % LIBQCOW_MAXIMUM_CACHE_ENTRIES_CLUSTER_BLOCKS;
 
