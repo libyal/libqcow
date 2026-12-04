@@ -401,7 +401,9 @@ int main( int argc, char * const argv[] )
 	if( option_extended_options != NULL )
 	{
 #if defined( HAVE_LIBFUSE3 )
-		// fuse_opt_add_arg: Assertion `!args->argv || args->allocated' failed.
+		/* Work around fuse_opt_add_arg assertion:
+		 * fuse_opt_add_arg: Assertion `!args->argv || args->allocated' failed.
+		 */
 		qcowmount_fuse_arguments.argc = 0;
 		qcowmount_fuse_arguments.argv = NULL;
 #endif

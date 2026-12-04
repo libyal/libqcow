@@ -40,7 +40,9 @@ check_PROGRAMS = \
 	qcow_test_bit_stream \
 	qcow_test_cluster_block \
 	qcow_test_cluster_table \
+	qcow_test_compression \
 	qcow_test_deflate \
+	qcow_test_encryption \
 	qcow_test_error \
 	qcow_test_file \
 	qcow_test_file_header \
@@ -78,6 +80,8 @@ qcow_test_cluster_block_LDADD = \
 
 qcow_test_cluster_table_SOURCES = \
 	qcow_test_cluster_table.c \
+	qcow_test_functions.c qcow_test_functions.h \
+	qcow_test_libbfio.h \
 	qcow_test_libcerror.h \
 	qcow_test_libqcow.h \
 	qcow_test_macros.h \
@@ -85,6 +89,28 @@ qcow_test_cluster_table_SOURCES = \
 	qcow_test_unused.h
 
 qcow_test_cluster_table_LDADD = \
+	@LIBBFIO_LIBADD@ \
+	@LIBCPATH_LIBADD@ \
+	@LIBCFILE_LIBADD@ \
+	@LIBUNA_LIBADD@ \
+	@LIBCSPLIT_LIBADD@ \
+	@LIBCNOTIFY_LIBADD@ \
+	@LIBCLOCALE_LIBADD@ \
+	@LIBCDATA_LIBADD@ \
+	../libqcow/libqcow.la \
+	@LIBCERROR_LIBADD@
+
+qcow_test_compression_SOURCES = \
+	qcow_test_compression.c \
+	qcow_test_libcerror.h \
+	qcow_test_libcnotify.h \
+	qcow_test_libqcow.h \
+	qcow_test_macros.h \
+	qcow_test_memory.c qcow_test_memory.h \
+	qcow_test_unused.h
+
+qcow_test_compression_LDADD = \
+	@LIBCNOTIFY_LIBADD@ \
 	../libqcow/libqcow.la \
 	@LIBCERROR_LIBADD@
 
@@ -97,6 +123,20 @@ qcow_test_deflate_SOURCES = \
 	qcow_test_unused.h
 
 qcow_test_deflate_LDADD = \
+	@LIBCNOTIFY_LIBADD@ \
+	../libqcow/libqcow.la \
+	@LIBCERROR_LIBADD@
+
+qcow_test_encryption_SOURCES = \
+	qcow_test_encryption.c \
+	qcow_test_libcerror.h \
+	qcow_test_libcnotify.h \
+	qcow_test_libqcow.h \
+	qcow_test_macros.h \
+	qcow_test_memory.c qcow_test_memory.h \
+	qcow_test_unused.h
+
+qcow_test_encryption_LDADD = \
 	@LIBCNOTIFY_LIBADD@ \
 	../libqcow/libqcow.la \
 	@LIBCERROR_LIBADD@
@@ -175,7 +215,9 @@ qcow_test_huffman_tree_LDADD = \
 	@LIBCERROR_LIBADD@
 
 qcow_test_io_handle_SOURCES = \
+	qcow_test_functions.c qcow_test_functions.h \
 	qcow_test_io_handle.c \
+	qcow_test_libbfio.h \
 	qcow_test_libcerror.h \
 	qcow_test_libqcow.h \
 	qcow_test_macros.h \
@@ -183,6 +225,16 @@ qcow_test_io_handle_SOURCES = \
 	qcow_test_unused.h
 
 qcow_test_io_handle_LDADD = \
+	@LIBFDATA_LIBADD@ \
+	@LIBFCACHE_LIBADD@ \
+	@LIBBFIO_LIBADD@ \
+	@LIBCPATH_LIBADD@ \
+	@LIBCFILE_LIBADD@ \
+	@LIBUNA_LIBADD@ \
+	@LIBCSPLIT_LIBADD@ \
+	@LIBCNOTIFY_LIBADD@ \
+	@LIBCLOCALE_LIBADD@ \
+	@LIBCDATA_LIBADD@ \
 	../libqcow/libqcow.la \
 	@LIBCERROR_LIBADD@
 

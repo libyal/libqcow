@@ -33,7 +33,7 @@ SETUP_HELPER_FUNCTIONS
 
 RUN_TEST_BINARIES(
   [SKIP_LIBRARY_TESTS],
-  [bit_stream cluster_block cluster_table deflate error file_header huffman_tree io_handle notify])
+  [bit_stream cluster_block cluster_table compression deflate encryption error file_header huffman_tree io_handle notify])
 
 RUN_TEST_BINARIES_WITH_INPUT(
   [SKIP_LIBRARY_TESTS],

@@ -32,10 +32,10 @@
 #include "libqcow_debug.h"
 #include "libqcow_definitions.h"
 #include "libqcow_encryption.h"
+#include "libqcow_file.h"
 #include "libqcow_file_header.h"
 #include "libqcow_i18n.h"
 #include "libqcow_io_handle.h"
-#include "libqcow_file.h"
 #include "libqcow_libbfio.h"
 #include "libqcow_libcerror.h"
 #include "libqcow_libcnotify.h"
@@ -379,12 +379,12 @@ int libqcow_file_open(
 	     1,
 	     error ) != 1 )
 	{
-                libcerror_error_set(
-                 error,
-                 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-                 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
-                 "%s: unable to set track offsets read in file IO handle.",
-                 function );
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
+		 "%s: unable to set track offsets read in file IO handle.",
+		 function );
 
 		goto on_error;
 	}
@@ -396,12 +396,12 @@ int libqcow_file_open(
 	      filename ) + 1,
 	     error ) != 1 )
 	{
-                libcerror_error_set(
-                 error,
-                 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-                 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
-                 "%s: unable to set filename in file IO handle.",
-                 function );
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
+		 "%s: unable to set filename in file IO handle.",
+		 function );
 
 		goto on_error;
 	}
@@ -546,12 +546,12 @@ int libqcow_file_open_wide(
 	     1,
 	     error ) != 1 )
 	{
-                libcerror_error_set(
-                 error,
-                 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-                 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
-                 "%s: unable to set track offsets read in file IO handle.",
-                 function );
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
+		 "%s: unable to set track offsets read in file IO handle.",
+		 function );
 
 		goto on_error;
 	}
@@ -563,12 +563,12 @@ int libqcow_file_open_wide(
 	      filename ) + 1,
 	     error ) != 1 )
 	{
-                libcerror_error_set(
-                 error,
-                 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-                 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
-                 "%s: unable to set filename in file IO handle.",
-                 function );
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
+		 "%s: unable to set filename in file IO handle.",
+		 function );
 
 		goto on_error;
 	}
@@ -801,7 +801,7 @@ on_error:
 	{
 		libbfio_handle_close(
 		 file_io_handle,
-		 error );
+		 NULL );
 	}
 	return( -1 );
 }
@@ -1362,8 +1362,9 @@ int libqcow_internal_file_open_read(
 			 error,
 			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 			 LIBCERROR_RUNTIME_ERROR_VALUE_OUT_OF_BOUNDS,
-			 "%s: invalid level1 table size value out of bounds: %zd.",
-			 function, level1_table_size );
+			 "%s: invalid level1 table size value out of bounds: %" PRIzu ".",
+			 function,
+			 level1_table_size );
 
 			goto on_error;
 		}
@@ -2348,7 +2349,6 @@ int libqcow_internal_file_read_cluster_block(
 	}
 	else
 	{
-/* TODO check cache  */
 		if( libqcow_cluster_block_initialize(
 		     &safe_cluster_block,
 		     cluster_block_size,
@@ -3075,10 +3075,63 @@ off64_t libqcow_internal_file_seek_offset(
 	}
 	if( whence == SEEK_CUR )
 	{
+		/* Determine the new offset,
+		 * make sure the addition does not overflow
+		 */
+		if( ( internal_file->current_offset > 0 )
+		 && ( offset > (off64_t) INT64_MAX - internal_file->current_offset ) )
+		{
+			libcerror_error_set(
+			 error,
+			 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
+			 LIBCERROR_ARGUMENT_ERROR_VALUE_OUT_OF_BOUNDS,
+			 "%s: invalid offset value out of bounds.",
+			 function );
+
+			return( -1 );
+		}
+		if( ( internal_file->current_offset < 0 )
+		 && ( offset < (off64_t) INT64_MIN - internal_file->current_offset ) )
+		{
+			libcerror_error_set(
+			 error,
+			 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
+			 LIBCERROR_ARGUMENT_ERROR_VALUE_OUT_OF_BOUNDS,
+			 "%s: invalid offset value out of bounds.",
+			 function );
+
+			return( -1 );
+		}
 		offset += internal_file->current_offset;
 	}
 	else if( whence == SEEK_END )
 	{
+		if( internal_file->file_header->media_size > (size64_t) INT64_MAX )
+		{
+			libcerror_error_set(
+			 error,
+			 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
+			 LIBCERROR_ARGUMENT_ERROR_VALUE_OUT_OF_BOUNDS,
+			 "%s: invalid media size value out of bounds.",
+			 function );
+
+			return( -1 );
+		}
+		/* Determine the new offset,
+		 * make sure the addition does not overflow
+		 */
+		if( ( (off64_t) internal_file->file_header->media_size > 0 )
+		 && ( offset > (off64_t) INT64_MAX - (off64_t) internal_file->file_header->media_size ) )
+		{
+			libcerror_error_set(
+			 error,
+			 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
+			 LIBCERROR_ARGUMENT_ERROR_VALUE_OUT_OF_BOUNDS,
+			 "%s: invalid offset value out of bounds.",
+			 function );
+
+			return( -1 );
+		}
 		offset += (off64_t) internal_file->file_header->media_size;
 	}
 	if( offset < 0 )

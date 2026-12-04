@@ -91,13 +91,28 @@ int libqcow_debug_print_read_offsets(
 
 			return( -1 );
 		}
-		libcnotify_printf(
-		 "%08" PRIi64 " ( 0x%08" PRIx64 " ) - %08" PRIi64 " ( 0x%08" PRIx64 " ) size: %" PRIi64 "\n",
-		 offset,
-		 offset,
-		 offset + (off64_t) size,
-		 offset + (off64_t) size,
-		 size );
+		if( ( size > (size64_t) INT64_MAX )
+		 || ( ( size > 0 ) && ( offset > (off64_t) INT64_MAX - (off64_t) size ) ) )
+		{
+			/* The offset and size may overflow,
+			 * do not print the calculated end offset
+			 */
+			libcnotify_printf(
+			 "%08" PRIi64 " ( 0x%08" PRIx64 " ) - ( overflow ) size: %" PRIi64 "\n",
+			 offset,
+			 offset,
+			 size );
+		}
+		else
+		{
+			libcnotify_printf(
+			 "%08" PRIi64 " ( 0x%08" PRIx64 " ) - %08" PRIi64 " ( 0x%08" PRIx64 " ) size: %" PRIi64 "\n",
+			 offset,
+			 offset,
+			 offset + (off64_t) size,
+			 offset + (off64_t) size,
+			 size );
+		}
 	}
 	libcnotify_printf(
 	 "\n" );

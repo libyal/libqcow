@@ -1,6 +1,6 @@
 # Tests library functions and types.
 
-$LibraryTests = "bit_stream cluster_block cluster_table deflate error file_header huffman_tree io_handle notify"
+$LibraryTests = "bit_stream cluster_block cluster_table compression deflate encryption error file_header huffman_tree io_handle notify"
 $LibraryTestsWithInput = "file support"
 $OptionSets = "" -split " "
 

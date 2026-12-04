@@ -283,7 +283,7 @@ int libqcow_file_header_read_data(
 		 file_header->format_version );
 
 		libcnotify_printf(
-		 "%s: backing filename offset\t\t\t: %" PRIu32 "\n",
+		 "%s: backing filename offset\t\t\t: %" PRIu64 "\n",
 		 function,
 		 file_header->backing_filename_offset );
 
@@ -323,7 +323,7 @@ int libqcow_file_header_read_data(
 		 file_header->encryption_method );
 
 		byte_stream_copy_to_uint64_big_endian(
-		 ( (qcow_file_header_v2_t *) data )->level1_table_offset,
+		 ( (qcow_file_header_v1_t *) data )->level1_table_offset,
 		 safe_level1_table_offset );
 
 #if defined( HAVE_DEBUG_OUTPUT )
@@ -384,7 +384,7 @@ int libqcow_file_header_read_data(
 		 file_header->number_of_level1_table_references );
 
 		byte_stream_copy_to_uint64_big_endian(
-		 ( (qcow_file_header_v2_t *) data )->level1_table_offset,
+		 ( (qcow_file_header_v1_t *) data )->level1_table_offset,
 		 safe_level1_table_offset );
 
 		byte_stream_copy_to_uint64_big_endian(
@@ -571,7 +571,7 @@ int libqcow_file_header_read_data(
 			 error,
 			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 			 LIBCERROR_RUNTIME_ERROR_UNSUPPORTED_VALUE,
-			 "%s: unsupported file header size: %d.",
+			 "%s: unsupported file header size: %" PRIu32 ".",
 			 function,
 			 file_header_size );
 

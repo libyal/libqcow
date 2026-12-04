@@ -58,7 +58,8 @@ PyMethodDef pyqcow_file_object_methods[] = {
 	  "\n"
 	  "Signals the file to abort the current activity." },
 
-	/* Functions to access the file */
+	/* Functions to access the file
+	 */
 
 	{ "open",
 	  (PyCFunction) pyqcow_file_open,
@@ -116,7 +117,8 @@ PyMethodDef pyqcow_file_object_methods[] = {
 	  "\n"
 	  "Retrieved the current offset within the data." },
 
-	/* Some Pythonesque aliases */
+	/* Some Pythonesque aliases
+	 */
 
 	{ "read",
 	  (PyCFunction) pyqcow_file_read_buffer,
@@ -139,7 +141,8 @@ PyMethodDef pyqcow_file_object_methods[] = {
 	  "\n"
 	  "Retrieves the current offset within the data." },
 
-	/* Functions to access the file values */
+	/* Functions to access the file values
+	 */
 
 	{ "set_parent",
 	  (PyCFunction) pyqcow_file_set_parent,

@@ -77,7 +77,7 @@ int libqcow_error_sprint(
  */
 int libqcow_error_backtrace_fprint(
      libqcow_error_t *error,
-      FILE *stream )
+     FILE *stream )
 {
 	int print_count = 0;
 

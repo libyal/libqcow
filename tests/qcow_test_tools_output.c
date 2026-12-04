@@ -89,7 +89,7 @@ int main(
 
 	QCOW_TEST_RUN(
 	 "qcowtools_output_initialize",
-	 qcow_test_tools_output_initialize )
+	 qcow_test_tools_output_initialize );
 
 	/* TODO add tests for qcowtools_output_copyright_fprint */
 

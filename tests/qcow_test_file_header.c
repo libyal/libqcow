@@ -22,6 +22,7 @@
 #include <common.h>
 #include <byte_stream.h>
 #include <file_stream.h>
+#include <memory.h>
 #include <types.h>
 
 #if defined( HAVE_STDLIB_H ) || defined( WINAPI )
@@ -313,6 +314,8 @@ on_error:
 int qcow_test_file_header_read_data(
      void )
 {
+	uint8_t header_data[ 112 ];
+
 	libcerror_error_t *error           = NULL;
 	libqcow_file_header_t *file_header = NULL;
 	int result                         = 0;
@@ -479,6 +482,256 @@ int qcow_test_file_header_read_data(
 	byte_stream_copy_from_uint32_big_endian(
 	 qcow_test_file_header_data1,
 	 0x514649fbUL );
+
+	QCOW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	QCOW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test regular case for format version 1
+	 */
+	if( memory_set(
+	     header_data,
+	     0,
+	     sizeof( header_data ) ) == NULL )
+	{
+		goto on_error;
+	}
+	byte_stream_copy_from_uint32_big_endian(
+	 &( header_data[ 0 ] ),
+	 0x514649fbUL );
+	byte_stream_copy_from_uint32_big_endian(
+	 &( header_data[ 4 ] ),
+	 1 );
+	byte_stream_copy_from_uint64_big_endian(
+	 &( header_data[ 24 ] ),
+	 (uint64_t) 65536 );
+	header_data[ 32 ] = 12;
+	header_data[ 33 ] = 9;
+	byte_stream_copy_from_uint64_big_endian(
+	 &( header_data[ 40 ] ),
+	 (uint64_t) 4096 );
+
+	result = libqcow_file_header_read_data(
+	          file_header,
+	          header_data,
+	          48,
+	          &error );
+
+	QCOW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	QCOW_TEST_ASSERT_EQUAL_UINT32(
+	 "file_header->format_version",
+	 file_header->format_version,
+	 1 );
+
+	QCOW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test regular case for format version 2
+	 */
+	if( memory_set(
+	     header_data,
+	     0,
+	     sizeof( header_data ) ) == NULL )
+	{
+		goto on_error;
+	}
+	byte_stream_copy_from_uint32_big_endian(
+	 &( header_data[ 0 ] ),
+	 0x514649fbUL );
+	byte_stream_copy_from_uint32_big_endian(
+	 &( header_data[ 4 ] ),
+	 2 );
+	byte_stream_copy_from_uint32_big_endian(
+	 &( header_data[ 20 ] ),
+	 16 );
+	byte_stream_copy_from_uint64_big_endian(
+	 &( header_data[ 24 ] ),
+	 (uint64_t) 65536 );
+	byte_stream_copy_from_uint32_big_endian(
+	 &( header_data[ 36 ] ),
+	 1 );
+	byte_stream_copy_from_uint64_big_endian(
+	 &( header_data[ 40 ] ),
+	 (uint64_t) 65536 );
+
+	result = libqcow_file_header_read_data(
+	          file_header,
+	          header_data,
+	          72,
+	          &error );
+
+	QCOW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	QCOW_TEST_ASSERT_EQUAL_UINT32(
+	 "file_header->format_version",
+	 file_header->format_version,
+	 2 );
+
+	QCOW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error case where the format version is unsupported
+	 */
+	byte_stream_copy_from_uint32_big_endian(
+	 &( header_data[ 4 ] ),
+	 4 );
+
+	result = libqcow_file_header_read_data(
+	          file_header,
+	          header_data,
+	          72,
+	          &error );
+
+	QCOW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	QCOW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test error case where the data size is too small for the header version
+	 */
+	byte_stream_copy_from_uint32_big_endian(
+	 &( header_data[ 4 ] ),
+	 3 );
+
+	result = libqcow_file_header_read_data(
+	          file_header,
+	          header_data,
+	          16,
+	          &error );
+
+	QCOW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	QCOW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test error case where the level 1 table offset is out of bounds
+	 */
+	byte_stream_copy_from_uint32_big_endian(
+	 &( header_data[ 4 ] ),
+	 2 );
+	byte_stream_copy_from_uint64_big_endian(
+	 &( header_data[ 40 ] ),
+	 0x8000000000000000ULL );
+
+	result = libqcow_file_header_read_data(
+	          file_header,
+	          header_data,
+	          72,
+	          &error );
+
+	QCOW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	QCOW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test error cases for format version 3 feature flags and header size
+	 */
+	byte_stream_copy_from_uint32_big_endian(
+	 &( header_data[ 4 ] ),
+	 3 );
+	byte_stream_copy_from_uint64_big_endian(
+	 &( header_data[ 40 ] ),
+	 (uint64_t) 65536 );
+	byte_stream_copy_from_uint64_big_endian(
+	 &( header_data[ 72 ] ),
+	 0x00000002ULL );
+	byte_stream_copy_from_uint32_big_endian(
+	 &( header_data[ 100 ] ),
+	 104 );
+
+	result = libqcow_file_header_read_data(
+	          file_header,
+	          header_data,
+	          112,
+	          &error );
+
+	QCOW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	QCOW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	byte_stream_copy_from_uint64_big_endian(
+	 &( header_data[ 72 ] ),
+	 (uint64_t) 0 );
+	byte_stream_copy_from_uint64_big_endian(
+	 &( header_data[ 80 ] ),
+	 0x00000002ULL );
+
+	result = libqcow_file_header_read_data(
+	          file_header,
+	          header_data,
+	          112,
+	          &error );
+
+	QCOW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	QCOW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	byte_stream_copy_from_uint64_big_endian(
+	 &( header_data[ 80 ] ),
+	 (uint64_t) 0 );
+	byte_stream_copy_from_uint32_big_endian(
+	 &( header_data[ 100 ] ),
+	 96 );
+
+	result = libqcow_file_header_read_data(
+	          file_header,
+	          header_data,
+	          112,
+	          &error );
 
 	QCOW_TEST_ASSERT_EQUAL_INT(
 	 "result",
@@ -837,7 +1090,11 @@ int main(
 
 	return( EXIT_SUCCESS );
 
+#if defined( __GNUC__ ) && !defined( LIBQCOW_DLL_IMPORT )
+
 on_error:
 	return( EXIT_FAILURE );
+
+#endif /* defined( __GNUC__ ) && !defined( LIBQCOW_DLL_IMPORT ) */
 }
 

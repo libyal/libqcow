@@ -1,7 +1,7 @@
 /*
  * Compression functions
  *
- * Copyright (c) 2010, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2010-2026, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -195,7 +195,7 @@ int libqcow_decompress_data(
 			if( libcnotify_verbose != 0 )
 			{
 				libcnotify_printf(
-				"%s: unable to read compressed data: target buffer too small.\n",
+				 "%s: unable to read compressed data: target buffer too small.\n",
 				 function );
 			}
 #endif

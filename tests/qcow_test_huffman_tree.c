@@ -20,8 +20,8 @@
  */
 
 #include <common.h>
-#include <memory.h>
 #include <file_stream.h>
+#include <memory.h>
 #include <types.h>
 
 #if defined( HAVE_STDLIB_H ) || defined( WINAPI )
@@ -856,8 +856,8 @@ int qcow_test_huffman_tree_get_symbol_from_bit_stream(
 	 &error );
 
 /* TODO add byte stream seek function */
-        bit_stream->byte_stream_offset = 2627;
-        bit_stream->bit_buffer_size    = 0;
+	bit_stream->byte_stream_offset = 2627;
+	bit_stream->bit_buffer_size    = 0;
 
 	result = libqcow_huffman_tree_get_symbol_from_bit_stream(
 	          huffman_tree,
@@ -865,7 +865,7 @@ int qcow_test_huffman_tree_get_symbol_from_bit_stream(
 	          &symbol,
 	          &error );
 
-        bit_stream->byte_stream_offset = 2;
+	bit_stream->byte_stream_offset = 2;
 
 	QCOW_TEST_ASSERT_EQUAL_INT(
 	 "result",

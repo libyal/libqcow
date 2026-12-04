@@ -23,8 +23,8 @@
 #include <types.h>
 
 #include "pyqcow_error.h"
-#include "pyqcow_libcerror.h"
 #include "pyqcow_integer.h"
+#include "pyqcow_libcerror.h"
 #include "pyqcow_python.h"
 
 /* Creates a new signed integer object from a 64-bit value

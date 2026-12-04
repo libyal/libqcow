@@ -144,7 +144,9 @@ stamp-h[1-9]
 /tests/qcow_test_bit_stream
 /tests/qcow_test_cluster_block
 /tests/qcow_test_cluster_table
+/tests/qcow_test_compression
 /tests/qcow_test_deflate
+/tests/qcow_test_encryption
 /tests/qcow_test_error
 /tests/qcow_test_file
 /tests/qcow_test_file_header

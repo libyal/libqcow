@@ -131,11 +131,11 @@ int main(
 
 	QCOW_TEST_RUN(
 	 "qcowtools_signal_attach",
-	 qcow_test_tools_signal_attach )
+	 qcow_test_tools_signal_attach );
 
 	QCOW_TEST_RUN(
 	 "qcowtools_signal_detach",
-	 qcow_test_tools_signal_detach )
+	 qcow_test_tools_signal_detach );
 
 	return( EXIT_SUCCESS );
 

@@ -17,7 +17,9 @@ MSVSCPP_FILES = \
 	qcow_test_bit_stream/qcow_test_bit_stream.vcproj \
 	qcow_test_cluster_block/qcow_test_cluster_block.vcproj \
 	qcow_test_cluster_table/qcow_test_cluster_table.vcproj \
+	qcow_test_compression/qcow_test_compression.vcproj \
 	qcow_test_deflate/qcow_test_deflate.vcproj \
+	qcow_test_encryption/qcow_test_encryption.vcproj \
 	qcow_test_error/qcow_test_error.vcproj \
 	qcow_test_file/qcow_test_file.vcproj \
 	qcow_test_file_header/qcow_test_file_header.vcproj \

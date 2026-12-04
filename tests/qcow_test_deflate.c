@@ -20,8 +20,8 @@
  */
 
 #include <common.h>
-#include <memory.h>
 #include <file_stream.h>
+#include <memory.h>
 #include <types.h>
 
 #if defined( HAVE_STDLIB_H ) || defined( WINAPI )
@@ -2435,11 +2435,16 @@ on_error:
 int qcow_test_deflate_decompress(
      void )
 {
+	uint8_t bad_block_type_data[ 2 ]        = { 0x07, 0x00 };
+	uint8_t bad_uncompressed_len_data[ 9 ]  = { 0x01, 0x04, 0x00, 0x00, 0x00, 0x41, 0x42, 0x43, 0x44 };
+	uint8_t fixed_huffman_data[ 8 ]         = { 0x73, 0x74, 0x72, 0x76, 0x71, 0x84, 0x62, 0x00 };
+	uint8_t truncated_uncompressed_data[ 6 ] = { 0x01, 0x10, 0x00, 0xef, 0xff, 0x41 };
+	uint8_t uncompressed_block_data[ 9 ]    = { 0x01, 0x04, 0x00, 0xfb, 0xff, 0x41, 0x42, 0x43, 0x44 };
 	uint8_t uncompressed_data[ 8192 ];
 
-	libcerror_error_t *error      = NULL;
-	size_t uncompressed_data_size = 7640;
-	int result                    = 0;
+	libcerror_error_t *error                = NULL;
+	size_t uncompressed_data_size           = 7640;
+	int result                              = 0;
 
 	/* Test regular cases
 	 */
@@ -2464,10 +2469,185 @@ int qcow_test_deflate_decompress(
 	 "error",
 	 error );
 
-/* TODO: test uncompressed data too small */
+	/* Test uncompressed block (BTYPE = 0)
+	 */
+	uncompressed_data_size = sizeof( uncompressed_data );
+
+	result = libqcow_deflate_decompress(
+	          uncompressed_block_data,
+	          sizeof( uncompressed_block_data ),
+	          uncompressed_data,
+	          &uncompressed_data_size,
+	          &error );
+
+	QCOW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	QCOW_TEST_ASSERT_EQUAL_SIZE(
+	 "uncompressed_data_size",
+	 uncompressed_data_size,
+	 (size_t) 4 );
+
+	QCOW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test fixed Huffman block (BTYPE = 1)
+	 */
+	uncompressed_data_size = sizeof( uncompressed_data );
+
+	result = libqcow_deflate_decompress(
+	          fixed_huffman_data,
+	          sizeof( fixed_huffman_data ),
+	          uncompressed_data,
+	          &uncompressed_data_size,
+	          &error );
+
+	QCOW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	QCOW_TEST_ASSERT_EQUAL_SIZE(
+	 "uncompressed_data_size",
+	 uncompressed_data_size,
+	 (size_t) 12 );
+
+	QCOW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
 
 	/* Test error cases
 	 */
+	uncompressed_data_size = 16;
+
+	result = libqcow_deflate_decompress(
+	          &( qcow_test_deflate_compressed_data[ 2 ] ),
+	          2627 - 6,
+	          uncompressed_data,
+	          &uncompressed_data_size,
+	          &error );
+
+	QCOW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	QCOW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	uncompressed_data_size = 2;
+
+	result = libqcow_deflate_decompress(
+	          uncompressed_block_data,
+	          sizeof( uncompressed_block_data ),
+	          uncompressed_data,
+	          &uncompressed_data_size,
+	          &error );
+
+	QCOW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	QCOW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	uncompressed_data_size = sizeof( uncompressed_data );
+
+	result = libqcow_deflate_decompress(
+	          bad_uncompressed_len_data,
+	          sizeof( bad_uncompressed_len_data ),
+	          uncompressed_data,
+	          &uncompressed_data_size,
+	          &error );
+
+	QCOW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	QCOW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	uncompressed_data_size = sizeof( uncompressed_data );
+
+	result = libqcow_deflate_decompress(
+	          truncated_uncompressed_data,
+	          sizeof( truncated_uncompressed_data ),
+	          uncompressed_data,
+	          &uncompressed_data_size,
+	          &error );
+
+	QCOW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	QCOW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	uncompressed_data_size = sizeof( uncompressed_data );
+
+	result = libqcow_deflate_decompress(
+	          bad_block_type_data,
+	          sizeof( bad_block_type_data ),
+	          uncompressed_data,
+	          &uncompressed_data_size,
+	          &error );
+
+	QCOW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	QCOW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	uncompressed_data_size = (size_t) SSIZE_MAX + 1;
+
+	result = libqcow_deflate_decompress(
+	          &( qcow_test_deflate_compressed_data[ 2 ] ),
+	          2627 - 6,
+	          uncompressed_data,
+	          &uncompressed_data_size,
+	          &error );
+
+	QCOW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	QCOW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	uncompressed_data_size = 7640;
 	result = libqcow_deflate_decompress(
 	          NULL,
 	          2627 - 6,
@@ -2561,11 +2741,15 @@ on_error:
 int qcow_test_deflate_decompress_zlib(
      void )
 {
+	uint8_t bad_checksum_data[ 2627 ];
+	uint8_t bad_method_data[ 8 ]   = { 0x77, 0xda, 0x01, 0x00, 0x00, 0xff, 0xff, 0x00 };
+	uint8_t bad_window_data[ 8 ]   = { 0x88, 0xda, 0x01, 0x00, 0x00, 0xff, 0xff, 0x00 };
+	uint8_t fdict_header_data[ 8 ] = { 0x78, 0xbb, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 };
 	uint8_t uncompressed_data[ 8192 ];
 
-	libcerror_error_t *error      = NULL;
-	size_t uncompressed_data_size = 7640;
-	int result                    = 0;
+	libcerror_error_t *error       = NULL;
+	size_t uncompressed_data_size  = 7640;
+	int result                     = 0;
 
 	/* Test regular cases
 	 */
@@ -2590,10 +2774,143 @@ int qcow_test_deflate_decompress_zlib(
 	 "error",
 	 error );
 
-/* TODO: test uncompressed data too small */
-
 	/* Test error cases
 	 */
+	uncompressed_data_size = 16;
+
+	result = libqcow_deflate_decompress_zlib(
+	          qcow_test_deflate_compressed_data,
+	          2627,
+	          uncompressed_data,
+	          &uncompressed_data_size,
+	          &error );
+
+	QCOW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	QCOW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	uncompressed_data_size = (size_t) SSIZE_MAX + 1;
+
+	result = libqcow_deflate_decompress_zlib(
+	          qcow_test_deflate_compressed_data,
+	          2627,
+	          uncompressed_data,
+	          &uncompressed_data_size,
+	          &error );
+
+	QCOW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	QCOW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	uncompressed_data_size = sizeof( uncompressed_data );
+
+	result = libqcow_deflate_decompress_zlib(
+	          bad_method_data,
+	          sizeof( bad_method_data ),
+	          uncompressed_data,
+	          &uncompressed_data_size,
+	          &error );
+
+	QCOW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	QCOW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	uncompressed_data_size = sizeof( uncompressed_data );
+
+	result = libqcow_deflate_decompress_zlib(
+	          bad_window_data,
+	          sizeof( bad_window_data ),
+	          uncompressed_data,
+	          &uncompressed_data_size,
+	          &error );
+
+	QCOW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	QCOW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	uncompressed_data_size = sizeof( uncompressed_data );
+
+	result = libqcow_deflate_decompress_zlib(
+	          fdict_header_data,
+	          sizeof( fdict_header_data ),
+	          uncompressed_data,
+	          &uncompressed_data_size,
+	          &error );
+
+	QCOW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	QCOW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	if( memory_copy(
+	     bad_checksum_data,
+	     qcow_test_deflate_compressed_data,
+	     sizeof( bad_checksum_data ) ) == NULL )
+	{
+		goto on_error;
+	}
+	bad_checksum_data[ 2626 ] ^= 0xff;
+	uncompressed_data_size     = sizeof( uncompressed_data );
+
+	result = libqcow_deflate_decompress_zlib(
+	          bad_checksum_data,
+	          sizeof( bad_checksum_data ),
+	          uncompressed_data,
+	          &uncompressed_data_size,
+	          &error );
+
+	QCOW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	QCOW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	uncompressed_data_size = 7640;
 	result = libqcow_deflate_decompress_zlib(
 	          NULL,
 	          2627,

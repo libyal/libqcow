@@ -62,7 +62,8 @@ static uint64_t libqcow_fuzzer_state = 0;
 
 /* Advances the fuzzer state and returns the next 32-bit value
  */
-static uint32_t libqcow_fuzzer_next_u32( void )
+static uint32_t libqcow_fuzzer_next_u32(
+                 void )
 {
 	uint64_t value = libqcow_fuzzer_state + 0x9e3779b97f4a7c15ULL;
 
@@ -93,20 +94,21 @@ int LLVMFuzzerTestOneInput(
 	off64_t media_offset                    = 0;
 	off64_t read_offset                     = 0;
 	size64_t media_size                     = 0;
-	size_t password_data_offset             = 0;
-	size_t password_size                    = 0;
+	size_t data_iterator                    = 0;
 	size_t parent_data_length               = 0;
 	size_t parent_data_offset               = 0;
+	size_t password_data_offset             = 0;
+	size_t password_size                    = 0;
 	size_t string_size                      = 0;
-	int number_of_snapshots                 = 0;
-	int read_iterator                       = 0;
-	int parent_ready                        = 0;
-	int reverse_read_pattern                = 0;
-	int abort_read                          = 0;
-	int codepage                            = 0;
 	uint32_t iteration_limit                = 0;
 	uint32_t read_whence                    = 0;
 	uint32_t value_32bit                    = 0;
+	int abort_read                          = 0;
+	int codepage                            = 0;
+	int number_of_snapshots                 = 0;
+	int parent_ready                        = 0;
+	int read_iterator                       = 0;
+	int reverse_read_pattern                = 0;
 	FILE *notify_stream                     = NULL;
 
 	if( size == 0 )
@@ -119,9 +121,11 @@ int LLVMFuzzerTestOneInput(
 	 */
 	libqcow_fuzzer_state = 0xcbf29ce484222325ULL;
 
-	for( size_t data_iterator = 0; data_iterator < size; data_iterator++ )
+	for( data_iterator = 0;
+	     data_iterator < size;
+	     data_iterator++ )
 	{
-		libqcow_fuzzer_state ^= ( uint64_t ) data[ data_iterator ];
+		libqcow_fuzzer_state ^= (uint64_t) data[ data_iterator ];
 		libqcow_fuzzer_state *= 0x100000001b3ULL;
 	}
 	iteration_limit      = 1 + ( libqcow_fuzzer_next_u32() % ( LIBQCOW_FUZZER_MAXIMUM_READ_ITERATIONS - 1 ) );
@@ -142,14 +146,14 @@ int LLVMFuzzerTestOneInput(
 	}
 	/* Exercises the library accessors and codepage functions
 	 */
-	value_32bit = ( uint32_t ) libqcow_get_access_flags_read();
-	( void ) value_32bit;
+	value_32bit = (uint32_t) libqcow_get_access_flags_read();
+	(void) value_32bit;
 
-	value_32bit = ( uint32_t ) libqcow_get_access_flags_read_write();
-	( void ) value_32bit;
+	value_32bit = (uint32_t) libqcow_get_access_flags_read_write();
+	(void) value_32bit;
 
-	value_32bit = ( uint32_t ) libqcow_get_access_flags_write();
-	( void ) value_32bit;
+	value_32bit = (uint32_t) libqcow_get_access_flags_write();
+	(void) value_32bit;
 
 	if( libqcow_get_codepage(
 	     &codepage,
@@ -258,15 +262,15 @@ int LLVMFuzzerTestOneInput(
 	/* Retrieves whether the file is locked
 	 * A result of 1 if locked or 0 if not locked is both successful
 	 */
-	value_32bit = ( uint32_t ) libqcow_file_is_locked(
-	                     file,
-	                     NULL );
-	( void ) value_32bit;
+	value_32bit = (uint32_t) libqcow_file_is_locked(
+	               file,
+	               NULL );
+	(void) value_32bit;
 
 	if( ( libqcow_fuzzer_next_u32() & 1 ) != 0 )
 	{
-		password_size       = 1 + ( libqcow_fuzzer_next_u32() % 16 );
-		password_data_offset = ( size_t ) ( libqcow_fuzzer_next_u32() % size );
+		password_size        = 1 + ( libqcow_fuzzer_next_u32() % 16 );
+		password_data_offset = (size_t) ( libqcow_fuzzer_next_u32() % size );
 
 		if( password_data_offset + password_size > size )
 		{
@@ -282,9 +286,11 @@ int LLVMFuzzerTestOneInput(
 	{
 		password_size = 1 + ( libqcow_fuzzer_next_u32() % 16 );
 
-		for( read_iterator = 0; ( size_t ) read_iterator < password_size; read_iterator++ )
+		for( read_iterator = 0;
+		     (size_t) read_iterator < password_size;
+		     read_iterator++ )
 		{
-			utf16_password[ read_iterator ] = ( uint16_t ) ( libqcow_fuzzer_next_u32() & 0xff );
+			utf16_password[ read_iterator ] = (uint16_t) ( libqcow_fuzzer_next_u32() & 0xff );
 		}
 		libqcow_file_set_utf16_password(
 		 file,
@@ -294,8 +300,8 @@ int LLVMFuzzerTestOneInput(
 	}
 	if( ( libqcow_fuzzer_next_u32() & 1 ) != 0 )
 	{
-		password_size       = 1 + ( libqcow_fuzzer_next_u32() % 16 );
-		password_data_offset = ( size_t ) ( libqcow_fuzzer_next_u32() % size );
+		password_size        = 1 + ( libqcow_fuzzer_next_u32() % 16 );
+		password_data_offset = (size_t) ( libqcow_fuzzer_next_u32() % size );
 
 		if( password_data_offset + password_size > size )
 		{
@@ -309,8 +315,8 @@ int LLVMFuzzerTestOneInput(
 	}
 	if( ( libqcow_fuzzer_next_u32() & 1 ) != 0 )
 	{
-		parent_data_offset = ( size_t ) ( libqcow_fuzzer_next_u32() % size );
-		parent_data_length = 1 + ( size_t ) ( libqcow_fuzzer_next_u32() % ( LIBQCOW_FUZZER_MAXIMUM_READ_ITERATIONS * 16 ) );
+		parent_data_offset = (size_t) ( libqcow_fuzzer_next_u32() % size );
+		parent_data_length = 1 + (size_t) ( libqcow_fuzzer_next_u32() % ( LIBQCOW_FUZZER_MAXIMUM_READ_ITERATIONS * 16 ) );
 
 		if( parent_data_offset + parent_data_length > size )
 		{
@@ -320,18 +326,18 @@ int LLVMFuzzerTestOneInput(
 		     &parent_file_io_handle,
 		     NULL ) == 1
 		 && libbfio_memory_range_set(
-	                 parent_file_io_handle,
-	                 ( uint8_t * ) ( data + parent_data_offset ),
-	                 ( size_t ) parent_data_length,
-	                 NULL ) == 1
+		     parent_file_io_handle,
+		     (uint8_t *) ( data + parent_data_offset ),
+		     (size_t) parent_data_length,
+		     NULL ) == 1
 		 && libqcow_file_initialize(
-	                 &parent_file,
-	                 NULL ) == 1
+		     &parent_file,
+		     NULL ) == 1
 		 && libqcow_file_open_file_io_handle(
-	                 parent_file,
-	                 parent_file_io_handle,
-	                 LIBQCOW_OPEN_READ,
-	                 NULL ) == 1 )
+		     parent_file,
+		     parent_file_io_handle,
+		     LIBQCOW_OPEN_READ,
+		     NULL ) == 1 )
 		{
 			parent_ready = 1;
 		}
@@ -360,18 +366,18 @@ int LLVMFuzzerTestOneInput(
 	}
 	if( media_size > 0 )
 	{
-		read_offset = ( off64_t ) ( libqcow_fuzzer_next_u32() % ( size_t ) media_size );
+		read_offset = (off64_t) ( libqcow_fuzzer_next_u32() % (size_t) media_size );
 	}
 	if( reverse_read_pattern != 0 )
 	{
 		/* Reverse read pattern
 		 * Uses seek_offset and read_buffer to read from the end towards the start
 		 */
-		media_offset = ( off64_t ) media_size - ( ( off64_t ) media_size % 64 );
+		media_offset = (off64_t) media_size - ( (off64_t) media_size % 64 );
 
 		for( read_iterator = 0;
-		     read_iterator < ( int ) iteration_limit
-		      && media_offset > 0;
+		     ( read_iterator < (int) iteration_limit )
+		      && ( media_offset > 0 );
 		     read_iterator++ )
 		{
 			if( abort_read != 0
@@ -408,8 +414,8 @@ int LLVMFuzzerTestOneInput(
 		media_offset = read_offset;
 
 		for( read_iterator = 0;
-		     read_iterator < ( int ) iteration_limit
-		      && ( off64_t ) media_size > media_offset;
+		     ( read_iterator < (int) iteration_limit )
+		      && ( (off64_t) media_size > media_offset );
 		     read_iterator++ )
 		{
 			if( abort_read != 0
@@ -424,7 +430,7 @@ int LLVMFuzzerTestOneInput(
 				if( libqcow_file_read_buffer_at_offset(
 				     file,
 				     buffer,
-				     ( size_t ) ( ( read_iterator % 7 ) + 1 ) * 511,
+				     (size_t) ( ( read_iterator % 7 ) + 1 ) * 511,
 				     media_offset,
 				     NULL ) == -1 )
 				{
@@ -436,8 +442,8 @@ int LLVMFuzzerTestOneInput(
 			{
 				if( libqcow_file_seek_offset(
 				     file,
-				     ( off64_t ) ( read_iterator % 5 ),
-				     ( int ) read_whence,
+				     (off64_t) ( read_iterator % 5 ),
+				     (int) read_whence,
 				     NULL ) == -1 )
 				{
 					break;
@@ -445,7 +451,7 @@ int LLVMFuzzerTestOneInput(
 				if( libqcow_file_read_buffer(
 				     file,
 				     buffer,
-				     ( size_t ) ( ( read_iterator % 7 ) + 1 ) * 511,
+				     (size_t) ( ( read_iterator % 7 ) + 1 ) * 511,
 				     NULL ) == -1 )
 				{
 					break;
@@ -456,22 +462,23 @@ int LLVMFuzzerTestOneInput(
 	/* Exercises the filename based functions by writing the input data
 	 * to a temporary file
 	 */
-	if( size > 4
-	 && data[0] == ( uint8_t ) 'Q'
-	 && data[1] == ( uint8_t ) 'F'
-	 && data[2] == ( uint8_t ) 'I'
-	 && ( data[3] == ( uint8_t ) 0xfb || data[3] == ( uint8_t ) 0xff ) )
+	if( ( size > 4 )
+	 && ( data[ 0 ] == (uint8_t) 'Q' )
+	 && ( data[ 1 ] == (uint8_t) 'F' )
+	 && ( data[ 2 ] == (uint8_t) 'I' )
+	 && ( ( data[ 3 ] == (uint8_t) 0xfb )
+	  || ( data[ 3 ] == (uint8_t) 0xff ) ) )
 	{
 		char path_name[ 48 ] = "/tmp/libqcow_fuzzer_XXXXXX";
 
 		int fd = mkstemp(
-		            path_name );
+		          path_name );
 
 		if( fd != -1 )
 		{
 			FILE *data_file = fopen(
-			                    path_name,
-			                    "wb" );
+			                   path_name,
+			                   "wb" );
 
 			if( data_file != NULL )
 			{
@@ -495,12 +502,12 @@ int LLVMFuzzerTestOneInput(
 
 #if defined( LIBQCOW_HAVE_WIDE_CHARACTER_TYPE )
 				wchar_t path_wide_name[ 48 ];
-				size_t wide_name_length       = 0;
+				size_t wide_name_length = 0;
 
-				while( wide_name_length < 47
-				 && path_name[ wide_name_length ] != 0 )
+				while( ( wide_name_length < 47 )
+				    && ( path_name[ wide_name_length ] != 0 ) )
 				{
-					path_wide_name[ wide_name_length ] = ( wchar_t ) path_name[ wide_name_length ];
+					path_wide_name[ wide_name_length ] = (wchar_t) path_name[ wide_name_length ];
 					wide_name_length++;
 				}
 				path_wide_name[ wide_name_length ] = 0;
