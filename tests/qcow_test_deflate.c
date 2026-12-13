@@ -42,6 +42,23 @@
 #define QCOW_TEST_DEFLATE
  */
 
+/* Data used to test the libqcow_deflate_build_dynamic_huffman_trees function
+ * with an invalid number of literal codes value
+ * Consists of 2 bytes and represents the following values:
+ * number of literal codes field: 31 (257 + 31 = 288, which is out of bounds),
+ * number of distance codes field: 0, number of code sizes field: 0
+ */
+uint8_t qcow_test_deflate_invalid_literal_codes_data[ 2 ] = { 0x1f, 0x00 };
+
+/* Data used to test the libqcow_deflate_build_dynamic_huffman_trees function
+ * with an invalid number of distance codes value
+ * Consists of 2 bytes and represents the following values:
+ * number of literal codes field: 0,
+ * number of distance codes field: 31 (31 + 1 = 32, which is out of bounds),
+ * number of code sizes field: 0
+ */
+uint8_t qcow_test_deflate_invalid_distance_codes_data[ 2 ] = { 0xe0, 0x03 };
+
 uint8_t qcow_test_deflate_compressed_data[ 2627 ] = {
 	0x78, 0xda, 0xbd, 0x59, 0x6d, 0x8f, 0xdb, 0xb8, 0x11, 0xfe, 0x7c, 0xfa, 0x15, 0xc4, 0x7e, 0xb9,
 	0x5d, 0xc0, 0x75, 0x5e, 0x7b, 0x45, 0x0f, 0x45, 0x81, 0xed, 0xde, 0x26, 0xdd, 0x62, 0x2f, 0x0d,
@@ -697,12 +714,13 @@ uint8_t qcow_test_deflate_uncompressed_data[ 7640 ] = {
 int qcow_test_deflate_build_dynamic_huffman_trees(
      void )
 {
-	libqcow_bit_stream_t *bit_stream       = NULL;
-	libqcow_huffman_tree_t *distances_tree = NULL;
-	libqcow_huffman_tree_t *literals_tree  = NULL;
-	libcerror_error_t *error               = NULL;
-	uint32_t value_32bit                   = 0;
-	int result                             = 0;
+	libqcow_bit_stream_t *bit_stream         = NULL;
+	libqcow_bit_stream_t *crafted_bit_stream = NULL;
+	libqcow_huffman_tree_t *distances_tree   = NULL;
+	libqcow_huffman_tree_t *literals_tree    = NULL;
+	libcerror_error_t *error                 = NULL;
+	uint32_t value_32bit                     = 0;
+	int result                               = 0;
 
 #if defined( HAVE_QCOW_TEST_MEMORY )
 	int number_of_memset_fail_tests        = 6;
@@ -925,6 +943,122 @@ int qcow_test_deflate_build_dynamic_huffman_trees(
 	libcerror_error_free(
 	 &error );
 
+	/* Test error cases with a bit stream that has an invalid number of literal codes
+	 */
+	result = libqcow_bit_stream_initialize(
+	          &crafted_bit_stream,
+	          qcow_test_deflate_invalid_literal_codes_data,
+	          2,
+	          0,
+	          LIBQCOW_BIT_STREAM_STORAGE_TYPE_BYTE_BACK_TO_FRONT,
+	          &error );
+
+	QCOW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	QCOW_TEST_ASSERT_IS_NOT_NULL(
+	 "crafted_bit_stream",
+	 crafted_bit_stream );
+
+	QCOW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libqcow_deflate_build_dynamic_huffman_trees(
+	          crafted_bit_stream,
+	          literals_tree,
+	          distances_tree,
+	          &error );
+
+	QCOW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	QCOW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libqcow_bit_stream_free(
+	          &crafted_bit_stream,
+	          &error );
+
+	QCOW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	QCOW_TEST_ASSERT_IS_NULL(
+	 "crafted_bit_stream",
+	 crafted_bit_stream );
+
+	QCOW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases with a bit stream that has an invalid number of distance codes
+	 */
+	result = libqcow_bit_stream_initialize(
+	          &crafted_bit_stream,
+	          qcow_test_deflate_invalid_distance_codes_data,
+	          2,
+	          0,
+	          LIBQCOW_BIT_STREAM_STORAGE_TYPE_BYTE_BACK_TO_FRONT,
+	          &error );
+
+	QCOW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	QCOW_TEST_ASSERT_IS_NOT_NULL(
+	 "crafted_bit_stream",
+	 crafted_bit_stream );
+
+	QCOW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libqcow_deflate_build_dynamic_huffman_trees(
+	          crafted_bit_stream,
+	          literals_tree,
+	          distances_tree,
+	          &error );
+
+	QCOW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	QCOW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libqcow_bit_stream_free(
+	          &crafted_bit_stream,
+	          &error );
+
+	QCOW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	QCOW_TEST_ASSERT_IS_NULL(
+	 "crafted_bit_stream",
+	 crafted_bit_stream );
+
+	QCOW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
 #if defined( HAVE_QCOW_TEST_MEMORY )
 
 	for( test_number = 0;
@@ -1034,6 +1168,12 @@ on_error:
 	{
 		libqcow_bit_stream_free(
 		 &bit_stream,
+		 NULL );
+	}
+	if( crafted_bit_stream != NULL )
+	{
+		libqcow_bit_stream_free(
+		 &crafted_bit_stream,
 		 NULL );
 	}
 	if( error != NULL )
@@ -3044,6 +3184,10 @@ int main(
 	QCOW_TEST_RUN(
 	 "libqcow_deflate_read_data_header",
 	 qcow_test_deflate_read_data_header );
+
+	QCOW_TEST_RUN(
+	 "libqcow_deflate_read_block_header",
+	 qcow_test_deflate_read_block_header );
 
 	QCOW_TEST_RUN(
 	 "libqcow_deflate_read_block",

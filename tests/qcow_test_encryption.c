@@ -58,7 +58,7 @@ int qcow_test_encryption_initialize(
 	int result                              = 0;
 
 #if defined( HAVE_QCOW_TEST_MEMORY )
-	int number_of_malloc_fail_tests         = 3;
+	int number_of_malloc_fail_tests         = 6;
 	int number_of_memset_fail_tests         = 1;
 	int test_number                         = 0;
 #endif
@@ -521,20 +521,21 @@ on_error:
 int qcow_test_encryption_crypt(
      void )
 {
-	libcerror_error_t *error                = NULL;
-	libqcow_encryption_context_t *context   = NULL;
 	uint8_t input_data[ 1024 ];
 	uint8_t output_data[ 1024 ];
 	uint8_t result_data[ 1024 ];
-	int data_index                          = 0;
-	size_t input_data_size                  = 0;
-	size_t output_data_size                 = 0;
-	uint64_t block_key                      = 0;
-	int result                              = 0;
+
+	libcerror_error_t *error              = NULL;
+	libqcow_encryption_context_t *context = NULL;
+	int data_index                        = 0;
+	size_t input_data_size                = 0;
+	size_t output_data_size               = 0;
+	uint64_t block_key                    = 0;
+	int result                            = 0;
 
 #if defined( HAVE_QCOW_TEST_MEMORY )
-	int number_of_memset_fail_tests         = 1;
-	int test_number                         = 0;
+	int number_of_memset_fail_tests       = 1;
+	int test_number                       = 0;
 #endif
 
 	for( data_index = 0;
@@ -543,9 +544,6 @@ int qcow_test_encryption_crypt(
 	{
 		input_data[ data_index ] = (uint8_t) ( data_index % 256 );
 	}
-	input_data_size  = 512;
-	output_data_size = 512;
-
 	/* Test regular cases
 	 */
 	result = libqcow_encryption_initialize(
@@ -583,8 +581,8 @@ int qcow_test_encryption_crypt(
 
 	/* Encryption of a 1024-byte (two cluster blocks) of data
 	 */
-	block_key           = 0;
-	output_data_size    = 1024;
+	block_key        = 0;
+	output_data_size = 1024;
 
 	result = libqcow_encryption_crypt(
 	          context,
@@ -619,8 +617,8 @@ int qcow_test_encryption_crypt(
 
 	/* Decryption of the encrypted 1024 bytes of data
 	 */
-	block_key           = 0;
-	output_data_size    = 1024;
+	block_key        = 0;
+	output_data_size = 1024;
 
 	result = libqcow_encryption_crypt(
 	          context,
@@ -655,8 +653,8 @@ int qcow_test_encryption_crypt(
 
 	/* Encryption and decryption using a different block key
 	 */
-	block_key           = 5;
-	output_data_size    = 512;
+	block_key        = 5;
+	output_data_size = 512;
 
 	result = libqcow_encryption_crypt(
 	          context,
@@ -677,8 +675,8 @@ int qcow_test_encryption_crypt(
 	 "error",
 	 error );
 
-	block_key           = 5;
-	output_data_size    = 512;
+	block_key        = 5;
+	output_data_size = 512;
 
 	result = libqcow_encryption_crypt(
 	          context,
@@ -751,6 +749,8 @@ int qcow_test_encryption_crypt(
 
 	/* Test error cases
 	 */
+	input_data_size = 512;
+
 	result = libqcow_encryption_crypt(
 	          NULL,
 	          LIBQCOW_ENCYPTION_CRYPT_MODE_ENCRYPT,

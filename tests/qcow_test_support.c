@@ -96,6 +96,48 @@ on_error:
 	return( 0 );
 }
 
+/* Tests the libqcow_get_access_flags_read_write function
+ * Returns 1 if successful or 0 if not
+ */
+int qcow_test_get_access_flags_read_write(
+     void )
+{
+	int access_flags = 0;
+
+	access_flags = libqcow_get_access_flags_read_write();
+
+	QCOW_TEST_ASSERT_EQUAL_INT(
+	 "access_flags",
+	 access_flags,
+	 ( LIBQCOW_ACCESS_FLAG_READ | LIBQCOW_ACCESS_FLAG_WRITE ) );
+
+	return( 1 );
+
+on_error:
+	return( 0 );
+}
+
+/* Tests the libqcow_get_access_flags_write function
+ * Returns 1 if successful or 0 if not
+ */
+int qcow_test_get_access_flags_write(
+     void )
+{
+	int access_flags = 0;
+
+	access_flags = libqcow_get_access_flags_write();
+
+	QCOW_TEST_ASSERT_EQUAL_INT(
+	 "access_flags",
+	 access_flags,
+	 LIBQCOW_ACCESS_FLAG_WRITE );
+
+	return( 1 );
+
+on_error:
+	return( 0 );
+}
+
 /* Tests the libqcow_get_codepage function
  * Returns 1 if successful or 0 if not
  */
@@ -759,6 +801,14 @@ int main(
 	QCOW_TEST_RUN(
 	 "libqcow_get_access_flags_read",
 	 qcow_test_get_access_flags_read );
+
+	QCOW_TEST_RUN(
+	 "libqcow_get_access_flags_read_write",
+	 qcow_test_get_access_flags_read_write );
+
+	QCOW_TEST_RUN(
+	 "libqcow_get_access_flags_write",
+	 qcow_test_get_access_flags_write );
 
 	QCOW_TEST_RUN(
 	 "libqcow_get_codepage",

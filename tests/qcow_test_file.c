@@ -510,7 +510,7 @@ int qcow_test_file_initialize(
 	int result                      = 0;
 
 #if defined( HAVE_QCOW_TEST_MEMORY )
-	int number_of_malloc_fail_tests = 1;
+	int number_of_malloc_fail_tests = 2;
 	int number_of_memset_fail_tests = 1;
 	int test_number                 = 0;
 #endif
@@ -701,7 +701,13 @@ int qcow_test_file_free(
      void )
 {
 	libcerror_error_t *error = NULL;
+	libqcow_file_t *file     = NULL;
 	int result               = 0;
+
+#if defined( HAVE_QCOW_TEST_MEMORY )
+	int number_of_memset_fail_tests = 1;
+	int test_number                = 0;
+#endif
 
 	/* Test error cases
 	 */
@@ -721,6 +727,64 @@ int qcow_test_file_free(
 	libcerror_error_free(
 	 &error );
 
+#if defined( HAVE_QCOW_TEST_MEMORY )
+
+	/* Initialize test
+	 */
+	result = libqcow_file_initialize(
+	          &file,
+	          &error );
+
+	QCOW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	QCOW_TEST_ASSERT_IS_NOT_NULL(
+	 "file",
+	 file );
+
+	QCOW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	for( test_number = 0;
+	     test_number < number_of_memset_fail_tests;
+	     test_number++ )
+	{
+		/* Test libqcow_file_free with memset failing
+		 */
+		qcow_test_memset_attempts_before_fail = test_number;
+
+		result = libqcow_file_free(
+		          &file,
+		          &error );
+
+		if( qcow_test_memset_attempts_before_fail != -1 )
+		{
+			qcow_test_memset_attempts_before_fail = -1;
+		}
+		else
+		{
+			QCOW_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 -1 );
+
+			QCOW_TEST_ASSERT_IS_NULL(
+			 "file",
+			 file );
+
+			QCOW_TEST_ASSERT_IS_NOT_NULL(
+			 "error",
+			 error );
+
+			libcerror_error_free(
+			 &error );
+		}
+	}
+#endif /* defined( HAVE_QCOW_TEST_MEMORY ) */
+
 	return( 1 );
 
 on_error:
@@ -728,6 +792,12 @@ on_error:
 	{
 		libcerror_error_free(
 		 &error );
+	}
+	if( file != NULL )
+	{
+		libqcow_file_free(
+		 &file,
+		 NULL );
 	}
 	return( 0 );
 }
@@ -866,6 +936,24 @@ int qcow_test_file_open(
 	          file,
 	          narrow_source,
 	          -1,
+	          &error );
+
+	QCOW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	QCOW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libqcow_file_open(
+	          file,
+	          narrow_source,
+	          0,
 	          &error );
 
 	QCOW_TEST_ASSERT_EQUAL_INT(
@@ -1404,6 +1492,7 @@ int qcow_test_file_close(
      void )
 {
 	libcerror_error_t *error = NULL;
+	libqcow_file_t *file     = NULL;
 	int result               = 0;
 
 	/* Test error cases
@@ -1423,6 +1512,58 @@ int qcow_test_file_close(
 
 	libcerror_error_free(
 	 &error );
+
+	/* Test closing a file that has not been opened
+	 */
+	result = libqcow_file_initialize(
+	          &file,
+	          &error );
+
+	QCOW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	QCOW_TEST_ASSERT_IS_NOT_NULL(
+	 "file",
+	 file );
+
+	QCOW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libqcow_file_close(
+	          file,
+	          &error );
+
+	QCOW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	QCOW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libqcow_file_free(
+	          &file,
+	          &error );
+
+	QCOW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	QCOW_TEST_ASSERT_IS_NULL(
+	 "file",
+	 file );
+
+	QCOW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
 
 	return( 1 );
 
@@ -1666,9 +1807,10 @@ int qcow_test_file_set_keys(
 {
 	uint8_t key[ 16 ];
 
-	libcerror_error_t *error = NULL;
-	int key_index             = 0;
-	int result                = 0;
+	libcerror_error_t *error      = NULL;
+	libqcow_file_t *unopened_file = NULL;
+	int key_index                 = 0;
+	int result                    = 0;
 
 	for( key_index = 0;
 	     key_index < 16;
@@ -1732,6 +1874,78 @@ int qcow_test_file_set_keys(
 	libcerror_error_free(
 	 &error );
 
+	/* Test error cases with a file that has not been opened
+	 */
+	result = libqcow_file_initialize(
+	          &unopened_file,
+	          &error );
+
+	QCOW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	QCOW_TEST_ASSERT_IS_NOT_NULL(
+	 "unopened_file",
+	 unopened_file );
+
+	QCOW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libqcow_file_set_keys(
+	          unopened_file,
+	          NULL,
+	          16,
+	          &error );
+
+	QCOW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	QCOW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libqcow_file_set_keys(
+	          unopened_file,
+	          key,
+	          1,
+	          &error );
+
+	QCOW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	QCOW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libqcow_file_free(
+	          &unopened_file,
+	          &error );
+
+	QCOW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	QCOW_TEST_ASSERT_IS_NULL(
+	 "unopened_file",
+	 unopened_file );
+
+	QCOW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
 	return( 1 );
 
 on_error:
@@ -1739,6 +1953,12 @@ on_error:
 	{
 		libcerror_error_free(
 		 &error );
+	}
+	if( unopened_file != NULL )
+	{
+		libqcow_file_free(
+		 &unopened_file,
+		 NULL );
 	}
 	return( 0 );
 }
@@ -3365,9 +3585,10 @@ on_error:
 int qcow_test_file_get_media_size(
      libqcow_file_t *file )
 {
-	libcerror_error_t *error = NULL;
-	size64_t media_size      = 0;
-	int result               = 0;
+	libcerror_error_t *error      = NULL;
+	libqcow_file_t *unopened_file = NULL;
+	size64_t media_size           = 0;
+	int result                    = 0;
 
 	/* Test regular cases
 	 */
@@ -3482,6 +3703,59 @@ int qcow_test_file_get_media_size(
 #endif /* defined( HAVE_PTHREAD_RWLOCK_UNLOCK_HOOK ) */
 #endif /* defined( HAVE_QCOW_TEST_RWLOCK_HOOK ) */
 
+	/* Test error cases with a file that has not been opened
+	 */
+	result = libqcow_file_initialize(
+	          &unopened_file,
+	          &error );
+
+	QCOW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	QCOW_TEST_ASSERT_IS_NOT_NULL(
+	 "unopened_file",
+	 unopened_file );
+
+	QCOW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libqcow_file_get_media_size(
+	          unopened_file,
+	          &media_size,
+	          &error );
+
+	QCOW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	QCOW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libqcow_file_free(
+	          &unopened_file,
+	          &error );
+
+	QCOW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	QCOW_TEST_ASSERT_IS_NULL(
+	 "unopened_file",
+	 unopened_file );
+
+	QCOW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
 	return( 1 );
 
 on_error:
@@ -3489,6 +3763,12 @@ on_error:
 	{
 		libcerror_error_free(
 		 &error );
+	}
+	if( unopened_file != NULL )
+	{
+		libqcow_file_free(
+		 &unopened_file,
+		 NULL );
 	}
 	return( 0 );
 }
@@ -3499,9 +3779,10 @@ on_error:
 int qcow_test_file_get_format_version(
      libqcow_file_t *file )
 {
-	libcerror_error_t *error = NULL;
-	uint32_t format_version  = 0;
-	int result               = 0;
+	libcerror_error_t *error      = NULL;
+	libqcow_file_t *unopened_file = NULL;
+	uint32_t format_version       = 0;
+	int result                    = 0;
 
 	/* Test regular cases
 	 */
@@ -3555,6 +3836,59 @@ int qcow_test_file_get_format_version(
 	libcerror_error_free(
 	 &error );
 
+	/* Test error cases with a file that has not been opened
+	 */
+	result = libqcow_file_initialize(
+	          &unopened_file,
+	          &error );
+
+	QCOW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	QCOW_TEST_ASSERT_IS_NOT_NULL(
+	 "unopened_file",
+	 unopened_file );
+
+	QCOW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libqcow_file_get_format_version(
+	          unopened_file,
+	          &format_version,
+	          &error );
+
+	QCOW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	QCOW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libqcow_file_free(
+	          &unopened_file,
+	          &error );
+
+	QCOW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	QCOW_TEST_ASSERT_IS_NULL(
+	 "unopened_file",
+	 unopened_file );
+
+	QCOW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
 	return( 1 );
 
 on_error:
@@ -3562,6 +3896,12 @@ on_error:
 	{
 		libcerror_error_free(
 		 &error );
+	}
+	if( unopened_file != NULL )
+	{
+		libqcow_file_free(
+		 &unopened_file,
+		 NULL );
 	}
 	return( 0 );
 }
@@ -3572,9 +3912,10 @@ on_error:
 int qcow_test_file_get_encryption_method(
      libqcow_file_t *file )
 {
-	libcerror_error_t *error   = NULL;
-	uint32_t encryption_method = 0;
-	int result                 = 0;
+	libcerror_error_t *error      = NULL;
+	libqcow_file_t *unopened_file = NULL;
+	uint32_t encryption_method    = 0;
+	int result                    = 0;
 
 	/* Test regular cases
 	 */
@@ -3628,6 +3969,59 @@ int qcow_test_file_get_encryption_method(
 	libcerror_error_free(
 	 &error );
 
+	/* Test error cases with a file that has not been opened
+	 */
+	result = libqcow_file_initialize(
+	          &unopened_file,
+	          &error );
+
+	QCOW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	QCOW_TEST_ASSERT_IS_NOT_NULL(
+	 "unopened_file",
+	 unopened_file );
+
+	QCOW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libqcow_file_get_encryption_method(
+	          unopened_file,
+	          &encryption_method,
+	          &error );
+
+	QCOW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	QCOW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libqcow_file_free(
+	          &unopened_file,
+	          &error );
+
+	QCOW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	QCOW_TEST_ASSERT_IS_NULL(
+	 "unopened_file",
+	 unopened_file );
+
+	QCOW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
 	return( 1 );
 
 on_error:
@@ -3635,6 +4029,12 @@ on_error:
 	{
 		libcerror_error_free(
 		 &error );
+	}
+	if( unopened_file != NULL )
+	{
+		libqcow_file_free(
+		 &unopened_file,
+		 NULL );
 	}
 	return( 0 );
 }

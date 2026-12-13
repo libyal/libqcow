@@ -217,8 +217,8 @@ int qcow_test_huffman_tree_initialize(
 	int result                           = 0;
 
 #if defined( HAVE_QCOW_TEST_MEMORY )
-	int number_of_malloc_fail_tests      = 1;
-	int number_of_memset_fail_tests      = 1;
+	int number_of_malloc_fail_tests      = 2;
+	int number_of_memset_fail_tests      = 3;
 	int test_number                      = 0;
 #endif
 
@@ -289,6 +289,60 @@ int qcow_test_huffman_tree_initialize(
 	          &error );
 
 	huffman_tree = NULL;
+
+	QCOW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	QCOW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libqcow_huffman_tree_initialize(
+	          &huffman_tree,
+	          -1,
+	          15,
+	          &error );
+
+	QCOW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	QCOW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libqcow_huffman_tree_initialize(
+	          &huffman_tree,
+	          1025,
+	          15,
+	          &error );
+
+	QCOW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	QCOW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libqcow_huffman_tree_initialize(
+	          &huffman_tree,
+	          288,
+	          33,
+	          &error );
 
 	QCOW_TEST_ASSERT_EQUAL_INT(
 	 "result",
