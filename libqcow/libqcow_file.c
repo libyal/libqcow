@@ -2181,6 +2181,7 @@ int libqcow_internal_file_read_cluster_block(
      libcerror_error_t **error )
 {
 	libfcache_cache_t *cluster_block_cache       = NULL;
+	libfcache_cache_value_t *cache_value         = NULL;
 	libqcow_cluster_block_t *safe_cluster_block  = NULL;
 	static char *function                        = "libqcow_internal_file_read_cluster_block";
 	size_t cluster_block_size                    = 0;
@@ -2189,6 +2190,7 @@ int libqcow_internal_file_read_cluster_block(
 	uint64_t block_key                           = 0;
 	uint64_t compressed_cluster_block_end_offset = 0;
 	int cache_entry_index                        = 0;
+	int result                                   = 0;
 
 	if( internal_file == NULL )
 	{
@@ -2347,7 +2349,51 @@ int libqcow_internal_file_read_cluster_block(
 			goto on_error;
 		}
 	}
-	else
+	else if( ( cluster_block_flags & LIBQCOW_CLUSTER_BLOCK_FLAG_IS_COMPRESSED ) != 0 )
+	{
+		/* Only cluster blocks that were successfully decompressed are stored in the cache
+		 */
+		result = libfcache_cache_get_value_by_identifier(
+		          cluster_block_cache,
+		          0,
+		          (off64_t) cluster_block_offset,
+		          0,
+		          &cache_value,
+		          error );
+
+		if( result == -1 )
+		{
+			libcerror_error_set(
+			 error,
+			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+			 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
+			 "%s: unable to retrieve cluster block at offset: %" PRIi64 " (0x%08" PRIx64 ") from cache.",
+			 function,
+			 cluster_block_offset,
+			 cluster_block_offset );
+
+			goto on_error;
+		}
+		else if( result != 0 )
+		{
+			if( libfcache_cache_value_get_value(
+			     cache_value,
+			     (intptr_t **) cluster_block,
+			     error ) != 1 )
+			{
+				libcerror_error_set(
+				 error,
+				 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+				 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
+				 "%s: unable to retrieve cluster block from cache value.",
+				 function );
+
+				goto on_error;
+			}
+		}
+	}
+	if( ( cluster_block_size != 0 )
+	 && ( result == 0 ) )
 	{
 		if( libqcow_cluster_block_initialize(
 		     &safe_cluster_block,
