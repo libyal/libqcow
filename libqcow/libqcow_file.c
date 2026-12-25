@@ -2759,7 +2759,8 @@ ssize_t libqcow_internal_file_read_buffer_from_file_io_handle(
 				return( -1 );
 			}
 		}
-		else if( internal_file->parent_file != NULL )
+		else if( ( internal_file->parent_file != NULL )
+		      && ( ( cluster_block_flags & LIBQCOW_CLUSTER_BLOCK_FLAG_IS_SPARSE ) == 0 ) )
 		{
 			read_count = libqcow_file_read_buffer_at_offset(
 				      internal_file->parent_file,

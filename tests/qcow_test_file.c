@@ -6174,6 +6174,207 @@ int qcow_test_file_synthetic_images(
 	 result,
 	 0 );
 
+	/* -------------------------------------------------------------------------
+	 * Test 5: Synthetic QCOW v3 image with sparse flag bit and parent file, that
+	 * uses the parent image data of test 1
+	 * ------------------------------------------------------------------------- */
+	if( memory_set(
+	     image_data,
+	     0,
+	     sizeof( image_data ) ) == NULL )
+	{
+		goto on_error;
+	}
+	byte_stream_copy_from_uint32_big_endian(
+	 &( image_data[ 0 ] ),
+	 0x514649fbUL );
+	byte_stream_copy_from_uint32_big_endian(
+	 &( image_data[ 4 ] ),
+	 3 );
+	byte_stream_copy_from_uint64_big_endian(
+	 &( image_data[ 8 ] ),
+	 (uint64_t) 128 );
+	byte_stream_copy_from_uint32_big_endian(
+	 &( image_data[ 16 ] ),
+	 12 );
+	byte_stream_copy_from_uint32_big_endian(
+	 &( image_data[ 20 ] ),
+	 9 );
+	byte_stream_copy_from_uint64_big_endian(
+	 &( image_data[ 24 ] ),
+	 (uint64_t) 2048 );
+	byte_stream_copy_from_uint32_big_endian(
+	 &( image_data[ 36 ] ),
+	 1 );
+	byte_stream_copy_from_uint64_big_endian(
+	 &( image_data[ 40 ] ),
+	 (uint64_t) 512 );
+	byte_stream_copy_from_uint32_big_endian(
+	 &( image_data[ 100 ] ),
+	 104 );
+
+	if( memory_copy(
+	     &( image_data[ 128 ] ),
+	     "parent.qcow2",
+	     12 ) == NULL )
+	{
+		goto on_error;
+	}
+	byte_stream_copy_from_uint64_big_endian(
+	 &( image_data[ 512 ] ),
+	 (uint64_t) 1024 );
+
+	/* L2[ 2 ] -> sparse cluster
+	 */
+	byte_stream_copy_from_uint64_big_endian(
+	 &( image_data[ 1040 ] ),
+	 (uint64_t) 1 );
+
+	result = qcow_test_open_file_io_handle(
+	          &file_io_handle,
+	          image_data,
+	          sizeof( image_data ),
+	          &error );
+
+	QCOW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = qcow_test_open_file_io_handle(
+	          &parent_file_io_handle,
+	          parent_image_data,
+	          sizeof( parent_image_data ),
+	          &error );
+
+	QCOW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libqcow_file_initialize(
+	          &parent_file,
+	          &error );
+
+	QCOW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libqcow_file_open_file_io_handle(
+	          parent_file,
+	          parent_file_io_handle,
+	          LIBQCOW_OPEN_READ,
+	          &error );
+
+	QCOW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libqcow_file_initialize(
+	          &file,
+	          &error );
+
+	QCOW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libqcow_file_open_file_io_handle(
+	          file,
+	          file_io_handle,
+	          LIBQCOW_OPEN_READ,
+	          &error );
+
+	QCOW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libqcow_file_set_parent_file(
+	          file,
+	          parent_file,
+	          &error );
+
+	QCOW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Read sparse cluster 2 -> zeroes and not 0x55 from parent
+	 */
+	read_count = libqcow_file_read_buffer_at_offset(
+	              file,
+	              read_buffer,
+	              512,
+	              1024,
+	              &error );
+
+	QCOW_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) 512 );
+
+	QCOW_TEST_ASSERT_EQUAL_UINT8(
+	 "read_buffer[ 0 ]",
+	 read_buffer[ 0 ],
+	 0x00 );
+
+	result = libqcow_file_close(
+	          file,
+	          &error );
+
+	QCOW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	result = libqcow_file_free(
+	          &file,
+	          &error );
+
+	QCOW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libqcow_file_close(
+	          parent_file,
+	          &error );
+
+	QCOW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	result = libqcow_file_free(
+	          &parent_file,
+	          &error );
+
+	QCOW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = qcow_test_close_file_io_handle(
+	          &file_io_handle,
+	          &error );
+
+	QCOW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	result = qcow_test_close_file_io_handle(
+	          &parent_file_io_handle,
+	          &error );
+
+	QCOW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
 	return( 1 );
 
 on_error:
