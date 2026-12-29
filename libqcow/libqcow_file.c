@@ -128,7 +128,7 @@ int libqcow_file_initialize(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 		 LIBCERROR_RUNTIME_ERROR_INITIALIZE_FAILED,
-		 "%s: unable to initalize internationalization (i18n).",
+		 "%s: unable to initialize internationalization (i18n).",
 		 function );
 
 		goto on_error;
@@ -2503,7 +2503,7 @@ int libqcow_internal_file_read_cluster_block(
 
 			if( libqcow_encryption_crypt(
 			     internal_file->encryption_context,
-			     LIBQCOW_ENCYPTION_CRYPT_MODE_DECRYPT,
+			     LIBQCOW_ENCRYPTION_CRYPT_MODE_DECRYPT,
 			     ( *cluster_block )->encrypted_data,
 			     ( *cluster_block )->data_size,
 			     ( *cluster_block )->data,

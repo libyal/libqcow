@@ -586,7 +586,7 @@ int qcow_test_encryption_crypt(
 
 	result = libqcow_encryption_crypt(
 	          context,
-	          LIBQCOW_ENCYPTION_CRYPT_MODE_ENCRYPT,
+	          LIBQCOW_ENCRYPTION_CRYPT_MODE_ENCRYPT,
 	          input_data,
 	          1024,
 	          output_data,
@@ -622,7 +622,7 @@ int qcow_test_encryption_crypt(
 
 	result = libqcow_encryption_crypt(
 	          context,
-	          LIBQCOW_ENCYPTION_CRYPT_MODE_DECRYPT,
+	          LIBQCOW_ENCRYPTION_CRYPT_MODE_DECRYPT,
 	          output_data,
 	          1024,
 	          result_data,
@@ -658,7 +658,7 @@ int qcow_test_encryption_crypt(
 
 	result = libqcow_encryption_crypt(
 	          context,
-	          LIBQCOW_ENCYPTION_CRYPT_MODE_ENCRYPT,
+	          LIBQCOW_ENCRYPTION_CRYPT_MODE_ENCRYPT,
 	          input_data,
 	          512,
 	          output_data,
@@ -680,7 +680,7 @@ int qcow_test_encryption_crypt(
 
 	result = libqcow_encryption_crypt(
 	          context,
-	          LIBQCOW_ENCYPTION_CRYPT_MODE_DECRYPT,
+	          LIBQCOW_ENCRYPTION_CRYPT_MODE_DECRYPT,
 	          output_data,
 	          512,
 	          result_data,
@@ -713,7 +713,7 @@ int qcow_test_encryption_crypt(
 	 */
 	result = libqcow_encryption_crypt(
 	          context,
-	          LIBQCOW_ENCYPTION_CRYPT_MODE_ENCRYPT,
+	          LIBQCOW_ENCRYPTION_CRYPT_MODE_ENCRYPT,
 	          input_data,
 	          0,
 	          output_data,
@@ -753,7 +753,7 @@ int qcow_test_encryption_crypt(
 
 	result = libqcow_encryption_crypt(
 	          NULL,
-	          LIBQCOW_ENCYPTION_CRYPT_MODE_ENCRYPT,
+	          LIBQCOW_ENCRYPTION_CRYPT_MODE_ENCRYPT,
 	          input_data,
 	          input_data_size,
 	          output_data,
@@ -830,7 +830,7 @@ int qcow_test_encryption_crypt(
 
 	result = libqcow_encryption_crypt(
 	          context,
-	          LIBQCOW_ENCYPTION_CRYPT_MODE_ENCRYPT,
+	          LIBQCOW_ENCRYPTION_CRYPT_MODE_ENCRYPT,
 	          input_data,
 	          511,
 	          output_data,
@@ -852,7 +852,7 @@ int qcow_test_encryption_crypt(
 
 	result = libqcow_encryption_crypt(
 	          context,
-	          LIBQCOW_ENCYPTION_CRYPT_MODE_ENCRYPT,
+	          LIBQCOW_ENCRYPTION_CRYPT_MODE_ENCRYPT,
 	          input_data,
 	          512,
 	          output_data,
@@ -874,7 +874,7 @@ int qcow_test_encryption_crypt(
 
 	result = libqcow_encryption_crypt(
 	          context,
-	          LIBQCOW_ENCYPTION_CRYPT_MODE_ENCRYPT,
+	          LIBQCOW_ENCRYPTION_CRYPT_MODE_ENCRYPT,
 	          NULL,
 	          512,
 	          output_data,
@@ -896,7 +896,7 @@ int qcow_test_encryption_crypt(
 
 	result = libqcow_encryption_crypt(
 	          context,
-	          LIBQCOW_ENCYPTION_CRYPT_MODE_DECRYPT,
+	          LIBQCOW_ENCRYPTION_CRYPT_MODE_DECRYPT,
 	          NULL,
 	          512,
 	          output_data,
@@ -928,7 +928,7 @@ int qcow_test_encryption_crypt(
 
 		result = libqcow_encryption_crypt(
 		          context,
-		          LIBQCOW_ENCYPTION_CRYPT_MODE_ENCRYPT,
+		          LIBQCOW_ENCRYPTION_CRYPT_MODE_ENCRYPT,
 		          input_data,
 		          512,
 		          output_data,

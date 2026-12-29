@@ -39,7 +39,7 @@ typedef struct libqcow_io_handle libqcow_io_handle_t;
 
 struct libqcow_io_handle
 {
-	/* Value to indicate if abort was signalled
+	/* Value to indicate if abort was signaled
 	 */
 	int abort;
 };

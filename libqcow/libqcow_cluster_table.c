@@ -30,7 +30,7 @@
 #include "libqcow_libcnotify.h"
 
 /* Creates a cluster table
- * Make sure the value cluste_table is referencing, is set to NULL
+ * Make sure the value cluster_table is referencing, is set to NULL
  * Returns 1 if successful or -1 on error
  */
 int libqcow_cluster_table_initialize(

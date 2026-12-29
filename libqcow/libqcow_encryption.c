@@ -317,8 +317,8 @@ int libqcow_encryption_crypt(
 
 		return( -1 );
 	}
-	if( ( mode != LIBQCOW_ENCYPTION_CRYPT_MODE_DECRYPT )
-	 && ( mode != LIBQCOW_ENCYPTION_CRYPT_MODE_ENCRYPT ) )
+	if( ( mode != LIBQCOW_ENCRYPTION_CRYPT_MODE_DECRYPT )
+	 && ( mode != LIBQCOW_ENCRYPTION_CRYPT_MODE_ENCRYPT ) )
 	{
 		libcerror_error_set(
 		 error,
@@ -371,7 +371,7 @@ int libqcow_encryption_crypt(
 		 initialization_vector,
 		 block_key );
 
-		if( mode == LIBQCOW_ENCYPTION_CRYPT_MODE_ENCRYPT )
+		if( mode == LIBQCOW_ENCRYPTION_CRYPT_MODE_ENCRYPT )
 		{
 			if( libcaes_crypt_cbc(
 			     context->encryption_context,
