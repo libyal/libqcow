@@ -93,7 +93,12 @@ int info_handle_initialize(
 		 "%s: unable to clear info handle.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *info_handle );
+
+		*info_handle = NULL;
+
+		return( -1 );
 	}
 	if( libqcow_file_initialize(
 	     &( ( *info_handle )->input_file ),
@@ -315,7 +320,7 @@ int info_handle_file_fprint(
 	system_character_t byte_size_string[ 16 ];
 
 	system_character_t *value_string = NULL;
-	static char *function            = "qcowinfo_file_info_fprint";
+	static char *function            = "info_handle_file_fprint";
 	size64_t media_size              = 0;
 	size_t value_string_size         = 0;
 	uint32_t encryption_method       = 0;
@@ -456,14 +461,14 @@ int info_handle_file_fprint(
 
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER )
 	result = libqcow_file_get_utf16_backing_filename_size(
-		  info_handle->input_file,
-		  &value_string_size,
-		  error );
+	          info_handle->input_file,
+	          &value_string_size,
+	          error );
 #else
 	result = libqcow_file_get_utf8_backing_filename_size(
-		  info_handle->input_file,
-		  &value_string_size,
-		  error );
+	          info_handle->input_file,
+	          &value_string_size,
+	          error );
 #endif
 	if( result == -1 )
 	{
@@ -490,7 +495,7 @@ int info_handle_file_fprint(
 			goto on_error;
 		}
 		value_string = system_string_allocate(
-				value_string_size );
+		                value_string_size );
 
 		if( value_string == NULL )
 		{
@@ -505,16 +510,16 @@ int info_handle_file_fprint(
 		}
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER )
 		result = libqcow_file_get_utf16_backing_filename(
-			  info_handle->input_file,
-			  (uint16_t *) value_string,
-			  value_string_size,
-			  error );
+		          info_handle->input_file,
+		          (uint16_t *) value_string,
+		          value_string_size,
+		          error );
 #else
 		result = libqcow_file_get_utf8_backing_filename(
-			  info_handle->input_file,
-			  (uint8_t *) value_string,
-			  value_string_size,
-			  error );
+		          info_handle->input_file,
+		          (uint8_t *) value_string,
+		          value_string_size,
+		          error );
 #endif
 		if( result != 1 )
 		{
@@ -529,7 +534,7 @@ int info_handle_file_fprint(
 		}
 		fprintf(
 		 info_handle->notify_stream,
-		 "\tBacking filename\t: %s\n",
+		 "\tBacking filename\t: %" PRIs_SYSTEM "\n",
 		 value_string );
 
 		memory_free(
@@ -562,7 +567,8 @@ int info_handle_file_fprint(
 		 info_handle->notify_stream,
 		 "\n" );
 
-/* TODO print snapshot information */
+		/* TODO print snapshot information
+		 */
 	}
 	fprintf(
 	 info_handle->notify_stream,

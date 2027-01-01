@@ -61,14 +61,14 @@
 #define QCOW_TEST_ASSERT_EQUAL_INTPTR( name, value, expected_value ) \
 	if( value != expected_value ) \
 	{ \
-		fprintf( stdout, "%s:%d %s (0x%08" PRIjx ") != 0x%08" PRIjx "\n", __FILE__, __LINE__, name, value, expected_value ); \
+		fprintf( stdout, "%s:%d %s (0x%08" PRIx64 ") != 0x%08" PRIx64 "\n", __FILE__, __LINE__, name, (uint64_t) ( value ), (uint64_t) ( expected_value ) ); \
 		goto on_error; \
 	}
 
 #define QCOW_TEST_ASSERT_NOT_EQUAL_INTPTR( name, value, expected_value ) \
 	if( value == expected_value ) \
 	{ \
-		fprintf( stdout, "%s:%d %s (0x%08" PRIjx ") == 0x%08" PRIjx "\n", __FILE__, __LINE__, name, value, expected_value ); \
+		fprintf( stdout, "%s:%d %s (0x%08" PRIx64 ") == 0x%08" PRIx64 "\n", __FILE__, __LINE__, name, (uint64_t) ( value ), (uint64_t) ( expected_value ) ); \
 		goto on_error; \
 	}
 

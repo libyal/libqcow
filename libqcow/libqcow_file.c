@@ -876,7 +876,8 @@ int libqcow_file_close(
 			}
 		}
 	}
-#endif
+#endif /* defined( HAVE_DEBUG_OUTPUT ) */
+
 	if( internal_file->file_io_handle_opened_in_library != 0 )
 	{
 		if( libbfio_handle_close(
@@ -1542,7 +1543,8 @@ int libqcow_internal_file_open_read(
 
 		goto on_error;
 	}
-/* TODO clone function ? */
+	/* TODO clone function ?
+	 */
 	if( libfdata_vector_initialize(
 	     &( internal_file->level2_table_vector ),
 	     (size64_t) level2_table_size,
@@ -1595,7 +1597,8 @@ int libqcow_internal_file_open_read(
 
 		goto on_error;
 	}
-/* TODO clone function ? */
+	/* TODO clone function ?
+	 */
 	if( libfdata_vector_initialize(
 	     &( internal_file->cluster_block_vector ),
 	     internal_file->cluster_block_size,
@@ -1795,11 +1798,11 @@ int libqcow_internal_file_open_read_backing_filename(
 	}
 #endif
 	read_count = libbfio_handle_read_buffer_at_offset(
-		      file_io_handle,
-		      internal_file->backing_filename,
-		      (size_t) backing_filename_size,
-		      backing_filename_offset,
-		      error );
+	              file_io_handle,
+	              internal_file->backing_filename,
+	              (size_t) backing_filename_size,
+	              backing_filename_offset,
+	              error );
 
 	if( read_count != (ssize_t) backing_filename_size )
 	{
@@ -2762,11 +2765,11 @@ ssize_t libqcow_internal_file_read_buffer_from_file_io_handle(
 		else if( internal_file->parent_file != NULL )
 		{
 			read_count = libqcow_file_read_buffer_at_offset(
-				      internal_file->parent_file,
-				      &( ( (uint8_t *) buffer )[ buffer_offset ] ),
-				      read_size,
-				      internal_file->current_offset,
-				      error );
+			              internal_file->parent_file,
+			              &( ( (uint8_t *) buffer )[ buffer_offset ] ),
+			              read_size,
+			              internal_file->current_offset,
+			              error );
 
 			if( read_count != (ssize_t) read_size )
 			{
@@ -2870,11 +2873,11 @@ ssize_t libqcow_file_read_buffer(
 	}
 #endif
 	read_count = libqcow_internal_file_read_buffer_from_file_io_handle(
-		      internal_file,
-		      internal_file->file_io_handle,
-		      buffer,
-		      buffer_size,
-		      error );
+	              internal_file,
+	              internal_file->file_io_handle,
+	              buffer,
+	              buffer_size,
+	              error );
 
 	if( read_count == -1 )
 	{
@@ -2976,11 +2979,11 @@ ssize_t libqcow_file_read_buffer_at_offset(
 	else
 	{
 		read_count = libqcow_internal_file_read_buffer_from_file_io_handle(
-			      internal_file,
-			      internal_file->file_io_handle,
-			      buffer,
-			      buffer_size,
-			      error );
+		              internal_file,
+		              internal_file->file_io_handle,
+		              buffer,
+		              buffer_size,
+		              error );
 
 		if( read_count == -1 )
 		{
@@ -4419,7 +4422,8 @@ int libqcow_file_get_number_of_snapshots(
 		return( -1 );
 	}
 #endif
-	/* TODO retrieve number of snapshots from array */
+	/* TODO retrieve number of snapshots from array
+	 */
 	*number_of_snapshots = (int) internal_file->file_header->number_of_snapshots;
 
 #if defined( HAVE_LIBQCOW_MULTI_THREAD_SUPPORT )

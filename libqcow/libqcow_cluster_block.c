@@ -242,11 +242,11 @@ int libqcow_cluster_block_read(
 	}
 #endif
 	read_count = libbfio_handle_read_buffer_at_offset(
-		      file_io_handle,
-		      cluster_block->data,
-		      cluster_block->data_size,
-		      cluster_block_offset,
-		      error );
+	              file_io_handle,
+	              cluster_block->data,
+	              cluster_block->data_size,
+	              cluster_block_offset,
+	              error );
 
 	if( read_count != (ssize_t) cluster_block->data_size )
 	{

@@ -27,6 +27,7 @@
 #include <stdlib.h>
 #endif
 
+#include "qcow_test_function_hooks.h"
 #include "qcow_test_libcerror.h"
 #include "qcow_test_libqcow.h"
 #include "qcow_test_macros.h"
@@ -70,9 +71,60 @@ int qcow_test_notify_set_stream(
 	 "error",
 	 error );
 
+#if defined( QCOW_TEST_FUNCTION_HOOKS )
 	/* Test error cases
 	 */
-/* TODO test libcnotify_stream_set failure */
+	result = libqcow_notify_stream_open(
+	          "notify_stream.log",
+	          &error );
+
+	QCOW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	QCOW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	qcow_test_fclose_attempts_before_fail = 0;
+
+	result = libqcow_notify_set_stream(
+	          NULL,
+	          &error );
+
+	if( qcow_test_fclose_attempts_before_fail != -1 )
+	{
+		qcow_test_fclose_attempts_before_fail = -1;
+	}
+	else
+	{
+		QCOW_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		QCOW_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+	/* Close the stream left open by the failed close attempt
+	 */
+	result = libqcow_notify_stream_close(
+	          &error );
+
+	QCOW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	QCOW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+#endif /* defined( QCOW_TEST_FUNCTION_HOOKS ) */
 
 	return( 1 );
 
@@ -175,9 +227,59 @@ int qcow_test_notify_stream_close(
 	 "error",
 	 error );
 
+#if defined( QCOW_TEST_FUNCTION_HOOKS )
 	/* Test error cases
 	 */
-/* TODO test libcnotify_stream_close failure */
+	result = libqcow_notify_stream_open(
+	          "notify_stream.log",
+	          &error );
+
+	QCOW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	QCOW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	qcow_test_fclose_attempts_before_fail = 0;
+
+	result = libqcow_notify_stream_close(
+	          &error );
+
+	if( qcow_test_fclose_attempts_before_fail != -1 )
+	{
+		qcow_test_fclose_attempts_before_fail = -1;
+	}
+	else
+	{
+		QCOW_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		QCOW_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+	/* Close the stream left open by the failed close attempt
+	 */
+	result = libqcow_notify_stream_close(
+	          &error );
+
+	QCOW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	QCOW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+#endif /* defined( QCOW_TEST_FUNCTION_HOOKS ) */
 
 	return( 1 );
 

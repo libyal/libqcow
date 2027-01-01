@@ -19,8 +19,8 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-#if !defined( _LIBQCOW_DEFLATE_COMPRESSION_H )
-#define _LIBQCOW_DEFLATE_COMPRESSION_H
+#if !defined( _LIBQCOW_DEFLATE_H )
+#define _LIBQCOW_DEFLATE_H
 
 #include <common.h>
 #include <types.h>
@@ -110,5 +110,5 @@ int libqcow_deflate_decompress_zlib(
 }
 #endif
 
-#endif /* !defined( _LIBQCOW_DEFLATE_COMPRESSION_H ) */
+#endif /* !defined( _LIBQCOW_DEFLATE_H ) */
 

@@ -723,8 +723,8 @@ int qcow_test_deflate_build_dynamic_huffman_trees(
 	int result                               = 0;
 
 #if defined( HAVE_QCOW_TEST_MEMORY )
-	int number_of_memset_fail_tests        = 6;
-	int test_number                        = 0;
+	int number_of_memset_fail_tests          = 6;
+	int test_number                          = 0;
 #endif
 
 	/* Initialize test
@@ -2019,8 +2019,9 @@ int qcow_test_deflate_read_data_header(
 	libcerror_error_free(
 	 &error );
 
-/* TODO test compression_method != 8 */
-/* TODO test compression_window_size > 32768 */
+	/* TODO test compression_method != 8
+	 * TODO test compression_window_size > 32768
+	 */
 
 	return( 1 );
 
@@ -2353,7 +2354,8 @@ int qcow_test_deflate_read_block(
 	 "error",
 	 error );
 
-/* TODO: test uncompressed data too small */
+	/* TODO: test uncompressed data too small
+	 */
 
 	/* Clean up
 	 */
@@ -3210,6 +3212,6 @@ int main(
 on_error:
 	return( EXIT_FAILURE );
 
-#endif /* defined( __GNUC__ ) && !defined( LIBQCOW_DLL_IMPORT ) */
+#endif
 }
 

@@ -87,7 +87,12 @@ int libqcow_cluster_table_initialize(
 		 "%s: unable to clear cluster table.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *cluster_table );
+
+		*cluster_table = NULL;
+
+		return( -1 );
 	}
 	return( 1 );
 
