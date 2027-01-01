@@ -92,7 +92,12 @@ int mount_handle_initialize(
 		 "%s: unable to clear mount handle.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *mount_handle );
+
+		*mount_handle = NULL;
+
+		return( -1 );
 	}
 	if( mount_file_system_initialize(
 	     &( ( *mount_handle )->file_system ),
@@ -351,6 +356,17 @@ int mount_handle_set_keys(
 		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
 		 LIBCERROR_ARGUMENT_ERROR_INVALID_VALUE,
 		 "%s: invalid mount handle.",
+		 function );
+
+		return( -1 );
+	}
+	if( string == NULL )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
+		 LIBCERROR_ARGUMENT_ERROR_INVALID_VALUE,
+		 "%s: invalid string.",
 		 function );
 
 		return( -1 );
@@ -772,7 +788,8 @@ int mount_handle_close(
 
 			goto on_error;
 		}
-/* TODO remove qcow_file from file system */
+		/* TODO remove qcow_file from file system
+		 */
 
 		if( libqcow_file_close(
 		     qcow_file,

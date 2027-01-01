@@ -239,14 +239,14 @@ int qcow_test_file_open_parent_file(
 	}
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER )
 	result = libqcow_file_get_utf16_backing_filename_size(
-		  file,
-		  &backing_filename_size,
-		  error );
+	          file,
+	          &backing_filename_size,
+	          error );
 #else
 	result = libqcow_file_get_utf8_backing_filename_size(
-		  file,
-		  &backing_filename_size,
-		  error );
+	          file,
+	          &backing_filename_size,
+	          error );
 #endif
 	if( result == -1 )
 	{
@@ -301,16 +301,16 @@ int qcow_test_file_open_parent_file(
 	}
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER )
 	result = libqcow_file_get_utf16_backing_filename(
-		  file,
-		  (uint16_t *) backing_filename,
-		  backing_filename_size,
-		  error );
+	          file,
+	          (uint16_t *) backing_filename,
+	          backing_filename_size,
+	          error );
 #else
 	result = libqcow_file_get_utf8_backing_filename(
-		  file,
-		  (uint8_t *) backing_filename,
-		  backing_filename_size,
-		  error );
+	          file,
+	          (uint8_t *) backing_filename,
+	          backing_filename_size,
+	          error );
 #endif
 	if( result != 1 )
 	{
@@ -700,13 +700,13 @@ on_error:
 int qcow_test_file_free(
      void )
 {
-	libcerror_error_t *error = NULL;
-	libqcow_file_t *file     = NULL;
-	int result               = 0;
+	libcerror_error_t *error        = NULL;
+	libqcow_file_t *file            = NULL;
+	int result                      = 0;
 
 #if defined( HAVE_QCOW_TEST_MEMORY )
 	int number_of_memset_fail_tests = 1;
-	int test_number                = 0;
+	int test_number                 = 0;
 #endif
 
 	/* Test error cases
@@ -4561,6 +4561,8 @@ int qcow_test_file_synthetic_images(
 	libcerror_error_t *error                = NULL;
 	libqcow_file_t *file                    = NULL;
 	libqcow_file_t *parent_file             = NULL;
+	void *memcpy_result                     = NULL;
+	void *memset_result                     = NULL;
 	off64_t offset                          = 0;
 	size64_t media_size                     = 0;
 	size_t string_size                      = 0;
@@ -4571,17 +4573,24 @@ int qcow_test_file_synthetic_images(
 	int number_of_snapshots                 = 0;
 	int result                              = 0;
 
+#if defined( HAVE_QCOW_TEST_MEMORY )
+	int number_of_malloc_fail_tests         = 14;
+	int test_number                         = 0;
+#endif
+
 	/* -------------------------------------------------------------------------
 	 * Test 1: Synthetic QCOW v2 with backing filename, uncompressed cluster,
 	 * compressed cluster, sparse cluster, and parent file fallback
 	 * ------------------------------------------------------------------------- */
-	if( memory_set(
-	     image_data,
-	     0,
-	     sizeof( image_data ) ) == NULL )
-	{
-		goto on_error;
-	}
+	memset_result = memory_set(
+	                 image_data,
+	                 0,
+	                 sizeof( image_data ) );
+
+	QCOW_TEST_ASSERT_IS_NOT_NULL(
+	 "memset_result",
+	 memset_result );
+
 	byte_stream_copy_from_uint32_big_endian(
 	 &( image_data[ 0 ] ),
 	 0x514649fbUL );
@@ -4607,13 +4616,15 @@ int qcow_test_file_synthetic_images(
 	 &( image_data[ 40 ] ),
 	 (uint64_t) 512 );
 
-	if( memory_copy(
-	     &( image_data[ 128 ] ),
-	     "parent.qcow2",
-	     12 ) == NULL )
-	{
-		goto on_error;
-	}
+	memcpy_result = memory_copy(
+	                 &( image_data[ 128 ] ),
+	                 "parent.qcow2",
+	                 12 );
+
+	QCOW_TEST_ASSERT_IS_NOT_NULL(
+	 "memcpy_result",
+	 memcpy_result );
+
 	/* L1[ 0 ] -> L2 table at offset 1024
 	 */
 	byte_stream_copy_from_uint64_big_endian(
@@ -4632,20 +4643,23 @@ int qcow_test_file_synthetic_images(
 	 &( image_data[ 1032 ] ),
 	 ( (uint64_t) 1ULL << 62 ) | 2048 );
 
-	if( memory_set(
-	     &( image_data[ 1536 ] ),
-	     0x41,
-	     512 ) == NULL )
-	{
-		goto on_error;
-	}
-	if( memory_copy(
-	     &( image_data[ 2048 ] ),
-	     compressed_data,
-	     sizeof( compressed_data ) ) == NULL )
-	{
-		goto on_error;
-	}
+	memset_result = memory_set(
+	                 &( image_data[ 1536 ] ),
+	                 0x41,
+	                 512 );
+
+	QCOW_TEST_ASSERT_IS_NOT_NULL(
+	 "memset_result",
+	 memset_result );
+
+	memcpy_result = memory_copy(
+	                 &( image_data[ 2048 ] ),
+	                 compressed_data,
+	                 sizeof( compressed_data ) );
+
+	QCOW_TEST_ASSERT_IS_NOT_NULL(
+	 "memcpy_result",
+	 memcpy_result );
 	result = qcow_test_open_file_io_handle(
 	          &file_io_handle,
 	          image_data,
@@ -4943,12 +4957,14 @@ int qcow_test_file_synthetic_images(
 	 "error",
 	 error );
 
+	result = memory_compare(
+	          utf8_filename,
+	          "parent.qcow2",
+	          13 );
+
 	QCOW_TEST_ASSERT_EQUAL_INT(
-	 "memory_compare",
-	 memory_compare(
-	  utf8_filename,
-	  "parent.qcow2",
-	  13 ),
+	 "result",
+	 result,
 	 0 );
 
 	result = libqcow_file_get_utf8_backing_filename(
@@ -5086,13 +5102,15 @@ int qcow_test_file_synthetic_images(
 
 	/* Build synthetic parent QCOW v2 image with cluster 2 = 0x55
 	 */
-	if( memory_set(
-	     parent_image_data,
-	     0,
-	     sizeof( parent_image_data ) ) == NULL )
-	{
-		goto on_error;
-	}
+	memset_result = memory_set(
+	                 parent_image_data,
+	                 0,
+	                 sizeof( parent_image_data ) );
+
+	QCOW_TEST_ASSERT_IS_NOT_NULL(
+	 "memset_result",
+	 memset_result );
+
 	byte_stream_copy_from_uint32_big_endian(
 	 &( parent_image_data[ 0 ] ),
 	 0x514649fbUL );
@@ -5118,13 +5136,14 @@ int qcow_test_file_synthetic_images(
 	 &( parent_image_data[ 1040 ] ),
 	 (uint64_t) 1536 );
 
-	if( memory_set(
-	     &( parent_image_data[ 1536 ] ),
-	     0x55,
-	     512 ) == NULL )
-	{
-		goto on_error;
-	}
+	memset_result = memory_set(
+	                 &( parent_image_data[ 1536 ] ),
+	                 0x55,
+	                 512 );
+
+	QCOW_TEST_ASSERT_IS_NOT_NULL(
+	 "memset_result",
+	 memset_result );
 	result = qcow_test_open_file_io_handle(
 	          &parent_file_io_handle,
 	          parent_image_data,
@@ -5476,13 +5495,15 @@ int qcow_test_file_synthetic_images(
 	/* -------------------------------------------------------------------------
 	 * Test 2: Synthetic AES-128-CBC encrypted QCOW v2 image
 	 * ------------------------------------------------------------------------- */
-	if( memory_set(
-	     image_data,
-	     0,
-	     2048 ) == NULL )
-	{
-		goto on_error;
-	}
+	memset_result = memory_set(
+	                 image_data,
+	                 0,
+	                 2048 );
+
+	QCOW_TEST_ASSERT_IS_NOT_NULL(
+	 "memset_result",
+	 memset_result );
+
 	byte_stream_copy_from_uint32_big_endian(
 	 &( image_data[ 0 ] ),
 	 0x514649fbUL );
@@ -5511,13 +5532,14 @@ int qcow_test_file_synthetic_images(
 	 &( image_data[ 1024 ] ),
 	 (uint64_t) 1536 );
 
-	if( memory_copy(
-	     &( image_data[ 1536 ] ),
-	     encrypted_block,
-	     sizeof( encrypted_block ) ) == NULL )
-	{
-		goto on_error;
-	}
+	memcpy_result = memory_copy(
+	                 &( image_data[ 1536 ] ),
+	                 encrypted_block,
+	                 sizeof( encrypted_block ) );
+
+	QCOW_TEST_ASSERT_IS_NOT_NULL(
+	 "memcpy_result",
+	 memcpy_result );
 	result = qcow_test_open_file_io_handle(
 	          &file_io_handle,
 	          image_data,
@@ -5777,13 +5799,15 @@ int qcow_test_file_synthetic_images(
 	/* -------------------------------------------------------------------------
 	 * Test 3: Synthetic QCOW v1 image (uncompressed + compressed clusters)
 	 * ------------------------------------------------------------------------- */
-	if( memory_set(
-	     image_data,
-	     0,
-	     sizeof( image_data ) ) == NULL )
-	{
-		goto on_error;
-	}
+	memset_result = memory_set(
+	                 image_data,
+	                 0,
+	                 sizeof( image_data ) );
+
+	QCOW_TEST_ASSERT_IS_NOT_NULL(
+	 "memset_result",
+	 memset_result );
+
 	byte_stream_copy_from_uint32_big_endian(
 	 &( image_data[ 0 ] ),
 	 0x514649fbUL );
@@ -5808,20 +5832,23 @@ int qcow_test_file_synthetic_images(
 	 &( image_data[ 1032 ] ),
 	 ( (uint64_t) 1ULL << 63 ) | ( (uint64_t) sizeof( compressed_data ) << 54 ) | 2048 );
 
-	if( memory_set(
-	     &( image_data[ 1536 ] ),
-	     0x43,
-	     512 ) == NULL )
-	{
-		goto on_error;
-	}
-	if( memory_copy(
-	     &( image_data[ 2048 ] ),
-	     compressed_data,
-	     sizeof( compressed_data ) ) == NULL )
-	{
-		goto on_error;
-	}
+	memset_result = memory_set(
+	                 &( image_data[ 1536 ] ),
+	                 0x43,
+	                 512 );
+
+	QCOW_TEST_ASSERT_IS_NOT_NULL(
+	 "memset_result",
+	 memset_result );
+
+	memcpy_result = memory_copy(
+	                 &( image_data[ 2048 ] ),
+	                 compressed_data,
+	                 sizeof( compressed_data ) );
+
+	QCOW_TEST_ASSERT_IS_NOT_NULL(
+	 "memcpy_result",
+	 memcpy_result );
 	result = qcow_test_open_file_io_handle(
 	          &file_io_handle,
 	          image_data,
@@ -5932,13 +5959,15 @@ int qcow_test_file_synthetic_images(
 	/* -------------------------------------------------------------------------
 	 * Test 4: Synthetic QCOW v3 image (with sparse flag bit) + error cases
 	 * ------------------------------------------------------------------------- */
-	if( memory_set(
-	     image_data,
-	     0,
-	     2048 ) == NULL )
-	{
-		goto on_error;
-	}
+	memset_result = memory_set(
+	                 image_data,
+	                 0,
+	                 2048 );
+
+	QCOW_TEST_ASSERT_IS_NOT_NULL(
+	 "memset_result",
+	 memset_result );
+
 	byte_stream_copy_from_uint32_big_endian(
 	 &( image_data[ 0 ] ),
 	 0x514649fbUL );
@@ -5970,13 +5999,14 @@ int qcow_test_file_synthetic_images(
 	 &( image_data[ 1032 ] ),
 	 (uint64_t) 1 );
 
-	if( memory_set(
-	     &( image_data[ 1536 ] ),
-	     0x44,
-	     512 ) == NULL )
-	{
-		goto on_error;
-	}
+	memset_result = memory_set(
+	                 &( image_data[ 1536 ] ),
+	                 0x44,
+	                 512 );
+
+	QCOW_TEST_ASSERT_IS_NOT_NULL(
+	 "memset_result",
+	 memset_result );
 	result = qcow_test_open_file_io_handle(
 	          &file_io_handle,
 	          image_data,
@@ -6156,6 +6186,266 @@ int qcow_test_file_synthetic_images(
 	libcerror_error_free(
 	 &error );
 
+	/* Test invalid cluster bits in QCOW v2 header
+	 */
+	byte_stream_copy_from_uint32_big_endian(
+	 &( image_data[ 4 ] ),
+	 2 );
+	byte_stream_copy_from_uint64_big_endian(
+	 &( image_data[ 8 ] ),
+	 (uint64_t) 0 );
+	byte_stream_copy_from_uint32_big_endian(
+	 &( image_data[ 16 ] ),
+	 0 );
+	byte_stream_copy_from_uint32_big_endian(
+	 &( image_data[ 20 ] ),
+	 8 );
+
+	result = libqcow_file_open_file_io_handle(
+	          file,
+	          file_io_handle,
+	          LIBQCOW_OPEN_READ,
+	          &error );
+
+	QCOW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	QCOW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test invalid cluster bits and L2 bits in QCOW v1 header
+	 */
+	byte_stream_copy_from_uint32_big_endian(
+	 &( image_data[ 4 ] ),
+	 1 );
+	image_data[ 32 ] = 64;
+	image_data[ 33 ] = 6;
+
+	result = libqcow_file_open_file_io_handle(
+	          file,
+	          file_io_handle,
+	          LIBQCOW_OPEN_READ,
+	          &error );
+
+	QCOW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	QCOW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	image_data[ 32 ] = 9;
+	image_data[ 33 ] = 64;
+
+	result = libqcow_file_open_file_io_handle(
+	          file,
+	          file_io_handle,
+	          LIBQCOW_OPEN_READ,
+	          &error );
+
+	QCOW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	QCOW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test simultaneous encryption and compression error
+	 */
+	byte_stream_copy_from_uint32_big_endian(
+	 &( image_data[ 4 ] ),
+	 2 );
+	byte_stream_copy_from_uint32_big_endian(
+	 &( image_data[ 20 ] ),
+	 9 );
+	byte_stream_copy_from_uint32_big_endian(
+	 &( image_data[ 32 ] ),
+	 LIBQCOW_ENCRYPTION_METHOD_AES_128_CBC );
+	byte_stream_copy_from_uint32_big_endian(
+	 &( image_data[ 36 ] ),
+	 1 );
+	byte_stream_copy_from_uint64_big_endian(
+	 &( image_data[ 40 ] ),
+	 (uint64_t) 512 );
+	byte_stream_copy_from_uint64_big_endian(
+	 &( image_data[ 1024 ] ),
+	 ( (uint64_t) 1ULL << 62 ) | 1536 );
+
+	result = libqcow_file_open_file_io_handle(
+	          file,
+	          file_io_handle,
+	          LIBQCOW_OPEN_READ,
+	          &error );
+
+	QCOW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	read_count = libqcow_file_read_buffer_at_offset(
+	              file,
+	              read_buffer,
+	              512,
+	              0,
+	              &error );
+
+	QCOW_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) -1 );
+
+	QCOW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libqcow_file_close(
+	          file,
+	          &error );
+
+	QCOW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	/* Test compressed cluster out-of-bounds offset and corrupt compressed data
+	 */
+	byte_stream_copy_from_uint32_big_endian(
+	 &( image_data[ 32 ] ),
+	 LIBQCOW_ENCRYPTION_METHOD_NONE );
+	byte_stream_copy_from_uint64_big_endian(
+	 &( image_data[ 1024 ] ),
+	 ( (uint64_t) 1ULL << 62 ) | 4096 );
+	byte_stream_copy_from_uint64_big_endian(
+	 &( image_data[ 1032 ] ),
+	 ( (uint64_t) 1ULL << 62 ) | 1536 );
+
+	result = libqcow_file_open_file_io_handle(
+	          file,
+	          file_io_handle,
+	          LIBQCOW_OPEN_READ,
+	          &error );
+
+	QCOW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	read_count = libqcow_file_read_buffer_at_offset(
+	              file,
+	              read_buffer,
+	              512,
+	              0,
+	              &error );
+
+	QCOW_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) -1 );
+
+	QCOW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	read_count = libqcow_file_read_buffer_at_offset(
+	              file,
+	              read_buffer,
+	              512,
+	              512,
+	              &error );
+
+	QCOW_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) -1 );
+
+	QCOW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libqcow_file_close(
+	          file,
+	          &error );
+
+	QCOW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+#if defined( HAVE_QCOW_TEST_MEMORY )
+	/* Test libqcow_file_open_file_io_handle with malloc failing
+	 */
+	byte_stream_copy_from_uint64_big_endian(
+	 &( image_data[ 8 ] ),
+	 (uint64_t) 128 );
+	byte_stream_copy_from_uint32_big_endian(
+	 &( image_data[ 16 ] ),
+	 12 );
+	byte_stream_copy_from_uint32_big_endian(
+	 &( image_data[ 32 ] ),
+	 LIBQCOW_ENCRYPTION_METHOD_AES_128_CBC );
+
+	for( test_number = 0;
+	     test_number < number_of_malloc_fail_tests;
+	     test_number++ )
+	{
+		qcow_test_malloc_attempts_before_fail = test_number;
+
+		result = libqcow_file_open_file_io_handle(
+		          file,
+		          file_io_handle,
+		          LIBQCOW_OPEN_READ,
+		          &error );
+
+		if( qcow_test_malloc_attempts_before_fail != -1 )
+		{
+			qcow_test_malloc_attempts_before_fail = -1;
+
+			libqcow_file_close(
+			 file,
+			 NULL );
+		}
+		else
+		{
+			QCOW_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 -1 );
+
+			QCOW_TEST_ASSERT_IS_NOT_NULL(
+			 "error",
+			 error );
+
+			libcerror_error_free(
+			 &error );
+		}
+	}
+#endif /* defined( HAVE_QCOW_TEST_MEMORY ) */
+
 	result = libqcow_file_free(
 	          &file,
 	          &error );
@@ -6223,7 +6513,7 @@ int main(
 {
 	libbfio_handle_t *file_io_handle    = NULL;
 	libcerror_error_t *error            = NULL;
-	libqcow_file_t *parent_file        = NULL;
+	libqcow_file_t *parent_file         = NULL;
 	libqcow_file_t *file                = NULL;
 	system_character_t *option_password = NULL;
 	system_character_t *source          = NULL;
@@ -6412,7 +6702,8 @@ int main(
 
 #if defined( __GNUC__ ) && !defined( LIBQCOW_DLL_IMPORT )
 
-		/* TODO: add tests for libqcow_internal_file_open_read */
+		/* TODO: add tests for libqcow_internal_file_open_read
+		 */
 
 #endif /* defined( __GNUC__ ) && !defined( LIBQCOW_DLL_IMPORT ) */
 
@@ -6442,17 +6733,21 @@ int main(
 
 #if defined( __GNUC__ ) && !defined( LIBQCOW_DLL_IMPORT )
 
-		/* TODO: add tests for libqcow_internal_file_write_buffer_to_file_io_handle */
+		/* TODO: add tests for libqcow_internal_file_write_buffer_to_file_io_handle
+		 */
 
 #endif /* defined( __GNUC__ ) && !defined( LIBQCOW_DLL_IMPORT ) */
 
-		/* TODO: add tests for libqcow_file_write_buffer */
+		/* TODO: add tests for libqcow_file_write_buffer
+		 */
 
-		/* TODO: add tests for libqcow_file_write_buffer_at_offset */
+		/* TODO: add tests for libqcow_file_write_buffer_at_offset
+		 */
 
 #if defined( __GNUC__ ) && !defined( LIBQCOW_DLL_IMPORT )
 
-		/* TODO: add tests for libqcow_internal_file_seek_offset */
+		/* TODO: add tests for libqcow_internal_file_seek_offset
+		 */
 
 #endif /* defined( __GNUC__ ) && !defined( LIBQCOW_DLL_IMPORT ) */
 

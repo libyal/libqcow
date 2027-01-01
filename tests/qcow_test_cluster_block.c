@@ -27,6 +27,8 @@
 #include <stdlib.h>
 #endif
 
+#include "qcow_test_functions.h"
+#include "qcow_test_libbfio.h"
 #include "qcow_test_libcerror.h"
 #include "qcow_test_libqcow.h"
 #include "qcow_test_macros.h"
@@ -298,15 +300,47 @@ on_error:
 int qcow_test_cluster_block_read(
      void )
 {
+	uint8_t test_data[ 512 ];
+
+	libbfio_handle_t *file_io_handle       = NULL;
 	libcerror_error_t *error               = NULL;
 	libqcow_cluster_block_t *cluster_block = NULL;
+	void *memset_result                    = NULL;
 	int result                             = 0;
 
 	/* Initialize test
 	 */
+	memset_result = memory_set(
+	                 test_data,
+	                 0x5a,
+	                 sizeof( test_data ) );
+
+	QCOW_TEST_ASSERT_IS_NOT_NULL(
+	 "memset_result",
+	 memset_result );
+
+	result = qcow_test_open_file_io_handle(
+	          &file_io_handle,
+	          test_data,
+	          sizeof( test_data ),
+	          &error );
+
+	QCOW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	QCOW_TEST_ASSERT_IS_NOT_NULL(
+	 "file_io_handle",
+	 file_io_handle );
+
+	QCOW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
 	result = libqcow_cluster_block_initialize(
 	          &cluster_block,
-	          4096,
+	          512,
 	          &error );
 
 	QCOW_TEST_ASSERT_EQUAL_INT(
@@ -324,13 +358,36 @@ int qcow_test_cluster_block_read(
 
 	/* Test regular cases
 	 */
-/* TODO implement */
+	result = libqcow_cluster_block_read(
+	          cluster_block,
+	          file_io_handle,
+	          0,
+	          &error );
+
+	QCOW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	QCOW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = memory_compare(
+	          cluster_block->data,
+	          test_data,
+	          sizeof( test_data ) );
+
+	QCOW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
 
 	/* Test error cases
 	 */
 	result = libqcow_cluster_block_read(
 	          NULL,
-	          NULL,
+	          file_io_handle,
 	          0,
 	          &error );
 
@@ -366,8 +423,28 @@ int qcow_test_cluster_block_read(
 
 	result = libqcow_cluster_block_read(
 	          cluster_block,
-	          NULL,
+	          file_io_handle,
 	          -1,
+	          &error );
+
+	QCOW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	QCOW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test short read
+	 */
+	result = libqcow_cluster_block_read(
+	          cluster_block,
+	          file_io_handle,
+	          256,
 	          &error );
 
 	QCOW_TEST_ASSERT_EQUAL_INT(
@@ -401,6 +478,19 @@ int qcow_test_cluster_block_read(
 	 "error",
 	 error );
 
+	result = qcow_test_close_file_io_handle(
+	          &file_io_handle,
+	          &error );
+
+	QCOW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	QCOW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
 	return( 1 );
 
 on_error:
@@ -413,6 +503,12 @@ on_error:
 	{
 		libqcow_cluster_block_free(
 		 &cluster_block,
+		 NULL );
+	}
+	if( file_io_handle != NULL )
+	{
+		libbfio_handle_free(
+		 &file_io_handle,
 		 NULL );
 	}
 	return( 0 );
@@ -458,6 +554,6 @@ int main(
 on_error:
 	return( EXIT_FAILURE );
 
-#endif /* defined( __GNUC__ ) && !defined( LIBQCOW_DLL_IMPORT ) */
+#endif
 }
 

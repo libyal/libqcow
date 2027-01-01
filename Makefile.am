@@ -67,9 +67,9 @@ DISTCLEANFILES = \
 	config.log \
 	libqcow.pc \
 	libqcow.spec \
+	po/Makevars \
 	Makefile \
-	Makefile.in \
-	po/Makevars
+	Makefile.in
 
 pkgconfigdir = $(libdir)/pkgconfig
 

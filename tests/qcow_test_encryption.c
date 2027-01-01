@@ -527,10 +527,10 @@ int qcow_test_encryption_crypt(
 
 	libcerror_error_t *error              = NULL;
 	libqcow_encryption_context_t *context = NULL;
-	int data_index                        = 0;
 	size_t input_data_size                = 0;
 	size_t output_data_size               = 0;
 	uint64_t block_key                    = 0;
+	int data_index                        = 0;
 	int result                            = 0;
 
 #if defined( HAVE_QCOW_TEST_MEMORY )
@@ -1035,5 +1035,5 @@ int main(
 on_error:
 	return( EXIT_FAILURE );
 
-#endif /* defined( __GNUC__ ) && !defined( LIBQCOW_DLL_IMPORT ) */
+#endif
 }

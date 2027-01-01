@@ -51,16 +51,19 @@
 enum LIBQCOW_ACCESS_FLAGS
 {
 	LIBQCOW_ACCESS_FLAG_READ				= 0x01,
-/* Reserved: not supported yet */
+	/* Reserved: not supported yet
+	 */
 	LIBQCOW_ACCESS_FLAG_WRITE				= 0x02
 };
 
 /* The file access macros
  */
 #define LIBQCOW_OPEN_READ					( LIBQCOW_ACCESS_FLAG_READ )
-/* Reserved: not supported yet */
+/* Reserved: not supported yet
+ */
 #define LIBQCOW_OPEN_WRITE					( LIBQCOW_ACCESS_FLAG_WRITE )
-/* Reserved: not supported yet */
+/* Reserved: not supported yet
+ */
 #define LIBQCOW_OPEN_READ_WRITE					( LIBQCOW_ACCESS_FLAG_READ | LIBQCOW_ACCESS_FLAG_WRITE )
 
 /* The encryption method definitions

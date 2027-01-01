@@ -698,7 +698,8 @@ int qcow_test_huffman_tree_build(
 #endif /* defined( OPTIMIZATION_DISABLED ) */
 #endif /* defined( HAVE_QCOW_TEST_MEMORY ) */
 
-	/* TODO test erroneous data */
+		/* TODO test erroneous data
+	 */
 
 	/* Clean up
 	 */
@@ -909,7 +910,8 @@ int qcow_test_huffman_tree_get_symbol_from_bit_stream(
 	libcerror_error_free(
 	 &error );
 
-/* TODO add byte stream seek function */
+	/* TODO add byte stream seek function
+	 */
 	bit_stream->byte_stream_offset = 2627;
 	bit_stream->bit_buffer_size    = 0;
 
@@ -1031,6 +1033,6 @@ int main(
 on_error:
 	return( EXIT_FAILURE );
 
-#endif /* defined( __GNUC__ ) && !defined( LIBQCOW_DLL_IMPORT ) */
+#endif
 }
 

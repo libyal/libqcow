@@ -97,7 +97,12 @@ int libqcow_io_handle_initialize(
 		 "%s: unable to clear IO handle.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *io_handle );
+
+		*io_handle = NULL;
+
+		return( -1 );
 	}
 	return( 1 );
 
@@ -342,7 +347,7 @@ int libqcow_io_handle_read_cluster_block(
 	if( libqcow_cluster_block_read(
 	     cluster_block,
 	     file_io_handle,
-             element_data_offset,
+	     element_data_offset,
 	     error ) != 1 )
 	{
 		libcerror_error_set(

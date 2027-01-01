@@ -370,7 +370,8 @@ int libqcow_file_get_number_of_snapshots(
      int *number_of_snapshots,
      libcerror_error_t **error );
 
-/* TODO add libqcow_file_get_snapshot_by_index */
+/* TODO add libqcow_file_get_snapshot_by_index
+ */
 
 #if defined( __cplusplus )
 }

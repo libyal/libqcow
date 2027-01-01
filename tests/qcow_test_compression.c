@@ -94,15 +94,17 @@ uint8_t qcow_test_compression_uncompressed_data[ 256 ] = {
 int qcow_test_compression_decompress_data(
      void )
 {
-	libcerror_error_t *error              = NULL;
 	uint8_t corrupt_data[ 16 ];
-	int data_index                        = 0;
-	size_t uncompressed_data_size         = 0;
-	int result                            = 0;
+
+	libcerror_error_t *error        = NULL;
+	size_t uncompressed_data_size   = 0;
+	int data_index                  = 0;
+	int result                      = 0;
 
 #if defined( HAVE_QCOW_TEST_MEMORY ) && ( ( defined( HAVE_ZLIB ) && defined( HAVE_ZLIB_INFLATE ) ) || defined( ZLIB_DLL ) )
-	int number_of_memset_fail_tests       = 1;
-	int test_number                       = 0;
+	int number_of_malloc_fail_tests = 2;
+	int number_of_memset_fail_tests = 1;
+	int test_number                 = 0;
 #endif
 
 	for( data_index = 0;
@@ -342,8 +344,84 @@ int qcow_test_compression_decompress_data(
 	libcerror_error_free(
 	 &error );
 
+	/* Test error case where uncompressed data buffer is too small
+	 */
+	uncompressed_data_size = 4;
+
+	result = libqcow_decompress_data(
+	          qcow_test_compression_compressed_data,
+	          sizeof( qcow_test_compression_compressed_data ),
+	          LIBQCOW_COMPRESSION_METHOD_DEFLATE,
+	          qcow_test_compression_uncompressed_data,
+	          &uncompressed_data_size,
+	          &error );
+
+#if ( defined( HAVE_ZLIB ) && defined( HAVE_ZLIB_INFLATE ) ) || defined( ZLIB_DLL )
+	QCOW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	QCOW_TEST_ASSERT_EQUAL_SIZE(
+	 "uncompressed_data_size",
+	 uncompressed_data_size,
+	 (size_t) 8 );
+
+	QCOW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+#else
+	QCOW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	QCOW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+#endif /* ( defined( HAVE_ZLIB ) && defined( HAVE_ZLIB_INFLATE ) ) || defined( ZLIB_DLL ) */
+
 #if defined( HAVE_QCOW_TEST_MEMORY ) && ( ( defined( HAVE_ZLIB ) && defined( HAVE_ZLIB_INFLATE ) ) || defined( ZLIB_DLL ) )
 
+	for( test_number = 0;
+	     test_number < number_of_malloc_fail_tests;
+	     test_number++ )
+	{
+		/* Test libqcow_decompress_data with malloc failing
+		 */
+		qcow_test_malloc_attempts_before_fail = test_number;
+		uncompressed_data_size                = sizeof( qcow_test_compression_uncompressed_data );
+
+		result = libqcow_decompress_data(
+		          qcow_test_compression_compressed_data,
+		          sizeof( qcow_test_compression_compressed_data ),
+		          LIBQCOW_COMPRESSION_METHOD_DEFLATE,
+		          qcow_test_compression_uncompressed_data,
+		          &uncompressed_data_size,
+		          &error );
+
+		if( qcow_test_malloc_attempts_before_fail != -1 )
+		{
+			qcow_test_malloc_attempts_before_fail = -1;
+		}
+		else
+		{
+			QCOW_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 -1 );
+
+			QCOW_TEST_ASSERT_IS_NOT_NULL(
+			 "error",
+			 error );
+
+			libcerror_error_free(
+			 &error );
+		}
+	}
 	for( test_number = 0;
 	     test_number < number_of_memset_fail_tests;
 	     test_number++ )
@@ -425,5 +503,5 @@ int main(
 on_error:
 	return( EXIT_FAILURE );
 
-#endif /* defined( __GNUC__ ) && !defined( LIBQCOW_DLL_IMPORT ) */
+#endif
 }
